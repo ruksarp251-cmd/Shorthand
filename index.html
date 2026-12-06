@@ -133,7 +133,7 @@ window.addEventListener('load', () => {
   loadAllTests();
 });
 let allTests = [{ id: 1, title: "डेमो टेस्ट 1 (अभ्यास हेतु)", speed: "80", time: 5, matter: "सभापति महोदय आज हम एक अत्यंत महत्वपूर्ण विषय पर चर्चा करने के लिए एकत्रित हुए हैं देश की प्रगति के लिए शिक्षा और कौशल विकास आवश्यक है।", audio: "", img: "" }];
-let currentTest = null, rec, chunks = [], audUrl = "", tInt;
+let currentTest = null, rec, chunks = new Array(), audUrl = "", tInt;
 async function loadAllTests() {
   try {
     const res = await fetch('tests.json?v=' + Date.now());
