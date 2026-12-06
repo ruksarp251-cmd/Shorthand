@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hindi Shorthand App</title>
+<style>
+body{font-family:sans-serif;background:#f0f4f8;padding:15px;margin:0}
+.box{max-width:800px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+h2{text-align:center;color:#1a365d;margin-top:0}
+.tabs{display:flex;gap:10px;margin-bottom:15px}
+.tab{flex:1;padding:12px;border:none;background:#e2e8f0;font-weight:bold;cursor:pointer;border-radius:6px}
+.tab.active{background:#2b6cb0;color:#fff}
+.sec{display:none}.sec.active{display:block}
+label{display:block;font-weight:bold;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-size:15px}
+button{padding:10px 15px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;margin-top:5px}
+.red{background:#e53e3e;color:#fff}.green{background:#38a169;color:#fff;width:100%;font-size:16px;padding:12px;margin-top:15px}.blue{background:#2b6cb0;color:#fff}.gray{background:#718096;color:#fff}
+canvas{border:2px dashed #2b6cb0;background:#fffdf7;width:100%;height:200px;touch-action:none;border-radius:6px}
+.timer{font-size:22px;color:#e53e3e;font-weight:bold;text-align:right;margin:10px 0}
+.res{background:#edf2f7;padding:15px;border-radius:8px;margin-top:15px;display:none}
+.ok{color:green;font-weight:bold}.err{color:red;text-decoration:line-through}.miss{background:#feebc8;color:#c05621;padding:2px 4px}
+img{max-width:100%;margin-top:10px;border:1px solid #ccc;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>हिंदी शॉर्टहैंड प्रैक्टिस ऐप</h2>
+<div class="tabs">
+<button class="tab active" id="b1" onclick="showTab('t1')">1. टीचर पैनल</button>
+<button class="tab" id="b2" onclick="showTab('t2')">2. स्टूडेंट टेस्ट</button>
+</div>
+
+<div id="t1" class="sec active">
+<label>टेस्ट का नाम:</label>
+<input type="text" id="title" placeholder="उदाहरण: Steno Test 1">
+<div style="display:flex;gap:10px">
+<div style="flex:1"><label>स्पीड (WPM):</label><select id="speed"><option>60</option><option selected>80</option><option>100</option><option>120</option></select></div>
+<div style="flex:1"><label>टाइपिंग समय (मिनट):</label><input type="number" id="time" value="10"></div>
+</div>
+
+<label>डिक्टेशन रिकॉर्ड करें:</label>
+<button class="red" id="recStart" onclick="startRec()">🎤 रिकॉर्ड शुरू</button>
+<button class="gray" id="recStop" onclick="stopRec()" disabled>⏹️ रोकें</button>
+<span id="status" style="font-weight:bold;color:#2b6cb0"></span>
+<audio id="aud1" controls style="width:100%;display:none;margin-top:8px"></audio>
+
+<label>सही हिंदी मैटर (Original Text):</label>
+<textarea id="matter" rows="4" placeholder="सही हिंदी मैटर यहाँ लिखें या पेस्ट करें..."></textarea>
+
+<label>शॉर्टहैंड आउटलाइन लिखें (ड्रॉ करें):</label>
+<canvas id="pad" width="600" height="200"></canvas>
+<button class="gray" onclick="ctx.clearRect(0,0,600,200)">साफ़ करें</button>
+
+<label>या कॉपी की फोटो अपलोड करें:</label>
+<input type="file" id="imgUp" accept="image/*">
+
+<button class="green" onclick="saveTest()">💾 टेस्ट सेव करें</button>
+</div>
+
+<div id="t2" class="sec">
+<h3 id="dTitle" style="text-align:center">पहले टीचर पैनल से टेस्ट सेव करें</h3>
+<p style="text-align:center">स्पीड: <b id="dSpeed">-</b> WPM | समय: <b id="dTime">-</b> मिनट</p>
+<audio id="aud2" controls style="width:100%"></audio>
+<label>ऑडियो स्पीड: <select id="rate" onchange="aud2.playbackRate=this.value" style="width:auto;padding:5px"><option value="0.8">0.8x</option><option value="1" selected>1.0x</option><option value="1.2">1.2x</option></select></label>
+
+<div class="timer">समय: <span id="cd">00:00</span></div>
+<button class="blue" onclick="startTimer()">⏱️ टाइपिंग शुरू करें</button>
+<textarea id="typed" rows="5" placeholder="यहाँ हिंदी में टाइप करें..." disabled style="margin-top:8px"></textarea>
+<button class="green" onclick="checkTest()">✅ सबमिट करें और रिजल्ट देखें</button>
+
+<div id="res" class="res">
+<h3>परिणाम (Result)</h3>
+<p>कुल शब्द: <b id="tot">0</b> | सही: <b id="cor" class="ok">0</b> | गलत/छूटे: <b id="wrg" style="color:red">0</b> | शुद्धता: <b id="acc">0%</b></p>
+<div id="diff" style="background:#fff;padding:10px;border-radius:6px;line-height:1.7"></div>
+<h4>सही शॉर्टहैंड आउटलाइन:</h4>
+<img id="outImg" src="">
+</div>
+</div>
+</div>
+
+<script>
+let data={},rec,chunks=[],audUrl="",tInt;
+function showTab(id){
+document.querySelectorAll('.sec').forEach(e=>e.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById(id==='t1'?'b1':'b2').classList.add('active');
+}
+async function startRec(){
+try{
+let s=await navigator.mediaDevices.getUserMedia({audio:true});
+rec=new MediaRecorder(s);chunks=[];
+rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{
+audUrl=URL.createObjectURL(new Blob(chunks,{type:'audio/mp3'}));
+aud1.src=audUrl;aud1.style.display='block';status.innerText=" ✅ तैयार!";
+};
+rec.start();recStart.disabled=true;recStop.disabled=false;status.innerText=" 🔴 रिकॉर्डिंग...";
+}catch(e){alert("माइक की अनुमति दें!");}
+}
+function stopRec(){rec.stop();recStart.disabled=false;recStop.disabled=true;}
+
+const pad=document.getElementById('pad'),ctx=pad.getContext('2d');let draw=false;
+ctx.lineWidth=2.5;ctx.lineCap='round';
+function pos(e){let r=pad.getBoundingClientRect(),cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)*(600/r.width),y:(cy-r.top)*(200/r.height)};}
+pad.onmousedown=e=>{draw=true;ctx.beginPath();let p=pos(e);ctx.moveTo(p.x,p.y)};
+pad.onmousemove=e=>{if(!draw)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
+pad.onmouseup=()=>draw=false;
+pad.ontouchstart=e=>{e.preventDefault();draw=true;ctx.beginPath();let p=pos(e);ctx.moveTo(p.x,p.y)};
+pad.ontouchmove=e=>{e.preventDefault();if(!draw)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
+pad.ontouchend=()=>draw=false;
+
+function saveTest(){
+let m=matter.value.trim();if(!m)return alert("सही हिंदी मैटर डालें!");
+let f=imgUp.files[0];
+if(f){let r=new FileReader();r.onload=e=>doneSave(m,e.target.result);r.readAsDataURL(f);}
+else doneSave(m,pad.toDataURL());
+}
+function doneSave(m,img){
+data={title:title.value||"Shorthand Test",speed:speed.value,time:parseInt(time.value)||10,matter:m,audio:audUrl,img:img};
+dTitle.innerText=data.title;dSpeed.innerText=data.speed;dTime.innerText=data.time;cd.innerText=data.time+":00";
+if(data.audio)aud2.src=data.audio;
+alert("टेस्ट सेव हो गया!");showTab('t2');
+}
+function startTimer(){
+if(!data.matter)return alert("पहले टेस्ट सेव करें!");
+typed.disabled=false;typed.focus();let sec=data.time*60;clearInterval(tInt);
+tInt=setInterval(()=>{
+sec--;let m=Math.floor(sec/60),s=sec%60;
+cd.innerText=m+":"+(s<10?"0":"")+s;
+if(sec<=0){clearInterval(tInt);checkTest();}
+},1000);
+}
+function checkTest(){
+clearInterval(tInt);typed.disabled=true;
+let orig=data.matter.replace(/\s+/g,' ').split(' '),usr=typed.value.trim()?typed.value.trim().replace(/\s+/g,' ').split(' '):[];
+let ok=0,html="";
+orig.forEach((w,i)=>{
+if(usr[i]===w){ok++;html+=`<span class="ok">${w}</span> `;}
+else if(usr[i])html+=`<span class="err">${usr[i]}</span> (<span class="ok">${w}</span>) `;
+else html+=`<span class="miss">[छूटा:${w}]</span> `;
+});
+tot.innerText=orig.length;cor.innerText=ok;wrg.innerText=orig.length-ok;
+acc.innerText=((ok/orig.length)*100).toFixed(1)+"%";
+diff.innerHTML=html;outImg.src=data.img;res.style.display='block';
+}
+</script>
+</body>
+</html>
