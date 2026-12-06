@@ -138,4 +138,297 @@ setTimeout(function() {
   var sp = document.getElementById('splash');
   if (sp) {
     sp.style.opacity = '0';
-    setTimeout(function() { sp.style.display = 'none'; }, 500);
+    setTi}
+}, 1500);
+
+window.onload = function() {
+  loadAllTests();
+  initCanvas();
+};
+
+async function loadAllTests() {
+  var saved = localStorage.getItem('stenoTests');
+  if (saved) {
+    try { allTests = JSON.parse(saved); } catch(e) {}
+  }
+  try {
+    var res = await fetch('tests.json?v=' + Date.now());
+    if (res.ok) {
+      var data = await res.json();
+      if (Array.isArray(data) && data.length > 0) allTests = data;
+    }
+  } catch (e) {}
+  renderLists();
+}
+
+function renderLists() {
+  document.getElementById('testCount').innerText = allTests.length + " टेस्ट";
+  document.getElementById('tSavedCount').innerText = allTests.length;
+  var listDiv = document.getElementById('testListContainer');
+  var tListDiv = document.getElementById('teacherList');
+  listDiv.innerHTML = "";
+  tListDiv.innerHTML = "";
+
+  allTests.forEach(function(t, i) {
+    var item = document.createElement('div');
+    item.className = 'test-item';
+    var info = document.createElement('div');
+    var name = document.createElement('div');
+    name.style.cssText = 'font-weight:700;font-size:15px;margin-bottom:4px';
+    name.innerText = t.title;
+    var b1 = document.createElement('span');
+    b1.className = 'badge';
+    b1.innerText = t.speed + ' WPM';
+    var b2 = document.createElement('span');
+    b2.className = 'badge';
+    b2.innerText = t.time + ' मिनट';
+    info.appendChild(name);
+    info.appendChild(b1);
+    info.appendChild(b2);
+    var btn = document.createElement('button');
+    btn.className = 'start-btn';
+    btn.innerText = 'शुरू करें ▶';
+    btn.onclick = function() { openExam(i); };
+    item.appendChild(info);
+    item.appendChild(btn);
+    listDiv.appendChild(item);
+
+    var tItem = document.createElement('div');
+    tItem.className = 'test-item';
+    var tInfo = document.createElement('div');
+    tInfo.innerText = t.title + ' (' + t.speed + ' WPM)';
+    tInfo.style.fontWeight = '600';
+    var delBtn = document.createElement('button');
+    delBtn.className = 'btn btn-red';
+    delBtn.style.cssText = 'padding:5px 10px;font-size:12px';
+    delBtn.innerText = 'हटाएं';
+    delBtn.onclick = function() { deleteTest(i); };
+    tItem.appendChild(tInfo);
+    tItem.appendChild(delBtn);
+    tListDiv.appendChild(tItem);
+  });
+}
+
+function showSec(id) {
+  document.querySelectorAll('.sec').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  clearInterval(tInt);
+  document.getElementById('aud2').pause();
+  showSec('secList');
+}
+
+function openExam(idx) {
+  currentTest = allTests[idx];
+  clearInterval(tInt);
+  document.getElementById('dTitle').innerText = currentTest.title;
+  document.getElementById('dSpeed').innerText = currentTest.speed;
+  document.getElementById('dTime').innerText = currentTest.time;
+  document.getElementById('cd').innerText = String(currentTest.time).padStart(2, '0') + ":00";
+
+  var aud = document.getElementById('aud2');
+  var noAud = document.getElementById('noAudMsg');
+  if (currentTest.audio) {
+    aud.src = currentTest.audio;
+    aud.style.display = 'block';
+    noAud.style.display = 'none';
+  } else {
+    aud.src = "";
+    aud.style.display = 'none';
+    noAud.style.display = 'block';
+  }
+
+  var typed = document.getElementById('typed');
+  typed.value = "";
+  typed.disabled = true;
+  document.getElementById('res').style.display = 'none';
+  showSec('secExam');
+}
+
+function startTimer() {
+  if (!currentTest) return;
+  clearInterval(tInt);
+  var typed = document.getElementById('typed');
+  typed.disabled = false;
+  typed.focus();
+  var sec = currentTest.time * 60;
+  tInt = setInterval(function() {
+    sec--;
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    document.getElementById('cd').innerText = String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
+    if (sec <= 0) {
+      clearInterval(tInt);
+      checkTest();
+    }
+  }, 1000);
+}
+
+function checkTest() {
+  clearInterval(tInt);
+  document.getElementById('typed').disabled = true;
+  var origWords = currentTest.matter.trim().split(/\s+/).filter(Boolean);
+  var userWords = document.getElementById('typed').value.trim().split(/\s+/).filter(Boolean);
+  var correct = 0;
+  var diffDiv = document.getElementById('diff');
+  diffDiv.innerHTML = "";
+
+  origWords.forEach(function(w, i) {
+    var uw = userWords[i];
+    var sp = document.createElement('span');
+    if (uw === w) {
+      correct++;
+      sp.className = 'ok';
+      sp.innerText = w + ' ';
+      diffDiv.appendChild(sp);
+    } else if (uw) {
+      sp.className = 'err';
+      sp.innerText = uw + ' ';
+      var spOk = document.createElement('span');
+      spOk.className = 'ok';
+      spOk.innerText = '(' + w + ') ';
+      diffDiv.appendChild(sp);
+      diffDiv.appendChild(spOk);
+    } else {
+      sp.className = 'miss';
+      sp.innerText = '[' + w + ']';
+      diffDiv.appendChild(sp);
+      diffDiv.appendChild(document.createTextNode(' '));
+    }
+  });
+
+  var wrong = origWords.length - correct;
+  var acc = origWords.length > 0 ? Math.round((correct / origWords.length) * 100) : 0;
+
+  document.getElementById('tot').innerText = origWords.length;
+  document.getElementById('cor').innerText = correct;
+  document.getElementById('wrg').innerText = wrong;
+  document.getElementById('acc').innerText = acc + "%";
+
+  var outBox = document.getElementById('outlineBox');
+  if (currentTest.img) {
+    document.getElementById('outImg').src = currentTest.img;
+    outBox.style.display = 'block';
+  } else {
+    outBox.style.display = 'none';
+  }
+  document.getElementById('res').style.display = 'block';
+}
+
+function openTeacherAuth() { document.getElementById('passModal').style.display = 'flex'; }
+function closeModal() { document.getElementById('passModal').style.display = 'none'; }
+function verifyPass() {
+  if (document.getElementById('passInput').value === TEACHER_PASSWORD) {
+    document.getElementById('passInput').value = "";
+    closeModal();
+    showSec('secTeacher');
+  } else {
+    alert("गलत पासवर्ड!");
+  }
+}
+
+async function startRec() {
+  try {
+    var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    rec = new MediaRecorder(stream);
+    chunks = [];
+    rec.ondataavailable = function(e) { chunks.push(e.data); };
+    rec.onstop = function() {
+      var blob = new Blob(chunks, { type: 'audio/mp3' });
+      audUrl = URL.createObjectURL(blob);
+      var a1 = document.getElementById('aud1');
+      a1.src = audUrl;
+      a1.style.display = 'block';
+      document.getElementById('status').innerText = " ✅ रिकॉर्डिंग तैयार है";
+    };
+    rec.start();
+    document.getElementById('recStart').disabled = true;
+    document.getElementById('recStop').disabled = false;
+    document.getElementById('status').innerText = " 🔴 रिकॉर्ड हो रहा है...";
+  } catch (e) {
+    alert("माइक की अनुमति नहीं मिली!");
+  }
+}
+
+function stopRec() {
+  if (rec) rec.stop();
+  document.getElementById('recStart').disabled = false;
+  document.getElementById('recStop').disabled = true;
+}
+
+function initCanvas() {
+  var pad = document.getElementById('pad');
+  ctx = pad.getContext('2d');
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1e293b';
+  var drawing = false;
+  function getPos(e) {
+    var r = pad.getBoundingClientRect();
+    var cx = e.touches ? e.touches[0].clientX : e.clientX;
+    var cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (cx - r.left) * (pad.width / r.width), y: (cy - r.top) * (pad.height / r.height) };
+  }
+  function start(e) { drawing = true; hasDrawn = true; var p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+  function move(e) { if (!drawing) return; e.preventDefault(); var p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  function end() { drawing = false; }
+  pad.addEventListener('mousedown', start); pad.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+  pad.addEventListener('touchstart', start); pad.addEventListener('touchmove', move); pad.addEventListener('touchend', end);
+}
+
+function clearPad() {
+  if (ctx) ctx.clearRect(0, 0, 600, 190);
+  hasDrawn = false;
+}
+
+function saveTestToList() {
+  var title = document.getElementById('title').value.trim();
+  var speed = document.getElementById('speed').value;
+  var time = Number(document.getElementById('time').value);
+  var matter = document.getElementById('matter').value.trim();
+  var audioLink = document.getElementById('audioLink').value.trim();
+  var imgFile = document.getElementById('imgUp').files[0];
+
+  if (!title || !matter) { alert("कृपया टेस्ट का नाम और सही हिंदी मैटर लिखें!"); return; }
+
+  function finishSave(imgData) {
+    allTests.push({
+      id: Date.now(),
+      title: title, speed: speed, time: time, matter: matter,
+      audio: audioLink || audUrl || "",
+      img: imgData
+    });
+    localStorage.setItem('stenoTests', JSON.stringify(allTests));
+    renderLists();
+    alert("टेस्ट सफलतापूर्वक जुड़ गया!");
+  }
+
+  if (imgFile) {
+    var reader = new FileReader();
+    reader.onload = function(e) { finishSave(e.target.result); };
+    reader.readAsDataURL(imgFile);
+  } else if (hasDrawn) {
+    finishSave(document.getElementById('pad').toDataURL());
+  } else {
+    finishSave("");
+  }
+}
+
+function deleteTest(idx) {
+  allTests.splice(idx, 1);
+  localStorage.setItem('stenoTests', JSON.stringify(allTests));
+  renderLists();
+}
+
+function downloadJSON() {
+  var blob = new Blob([JSON.stringify(allTests, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tests.json';
+  a.click();
+}
+</script>
+</body>
+</html>meout(function() { sp.style.display = 'none'; }, 500);
