@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSC Steno Master - हिंदी डिक्टेशन एवं टाइपिंग पोर्टल</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --gold: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #eab308;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* फुल-स्क्रीन ऐप जैसा हेडर */
+        .app-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .logo-svg {
+            width: 42px;
+            height: 42px;
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .brand-text h1 {
+            font-size: 20px;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+        .brand-text span {
+            font-size: 11px;
+            color: #93c5fd;
+            display: block;
+        }
+        .header-actions button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 8px;
+        }
+        .header-actions button:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* व्यू कंटेनर */
+        .view {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px 15px;
+            flex: 1;
+        }
+        .view.active {
+            display: block;
+        }
+
+        /* होम स्क्रीन डिजाइन */
+        .home-hero {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .hero-logo-big {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+        .home-hero h2 {
+            font-size: 28px;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .home-hero p {
+            color: #64748b;
+            font-size: 15px;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+        .portal-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .p-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .p-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 24px rgba(37,99,235,0.12);
+            background: white;
+        }
+        .p-card .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+        .p-card h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: #1e3a8a;
+        }
+        .p-card p {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: #0f172a; }
+        .btn-dark { background: var(--primary); color: white; }
+
+        /* साइड टाइमर और एग्जाम लेआउट */
+        .exam-grid {
+            display: grid;
+            grid-template-columns: 1fr 290px;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 850px) {
+            .exam-grid { grid-template-columns: 1fr; }
+        }
+        .panel-box {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .side-timer-box {
+            background: #0f172a;
+            color: white;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 80px;
+            box-shadow: 0 8px 20px rgba(15,23,42,0.2);
+        }
+        .side-timer-box .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+        }
+        .countdown-clock {
+            font-size: 42px;
+            font-weight: 800;
+            font-family: monospace;
+            color: #38bdf8;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(56,189,248,0.3);
+        }
+        .countdown-clock.danger {
+            color: #f87171;
+            border-color: #f87171;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse { 50% { opacity: 0.6; } }
+
+        /* फॉर्म और इनपुट */
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        input[type="text"], input[type="number"], input[type="password"], select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        /* टाइपिंग बॉक्स (SSC Style) */
+        .typing-area {
+            width: 100%;
+            height: 260px;
+            font-size: 20px;
+            line-height: 1.7;
+            padding: 15px;
+            border: 2px solid #94a3b8;
+            border-radius: 10px;
+            background: #fffbeb;
+            resize: vertical;
+        }
+        .keyboard-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* SSC कलर कोडेड रिजल्ट */
+        .result-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
