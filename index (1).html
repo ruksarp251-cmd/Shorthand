@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSC Steno Master - हिंदी डिक्टेशन एवं टाइपिंग पोर्टल</title>
+<style>
+  :root {
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --bg: #f1f5f9;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #eab308;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .app-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .logo-box {
+    width: 40px;
+    height: 40px;
+    background: #ffffff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #1e3a8a;
+    font-size: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .brand-text h1 { font-size: 18px; color: #ffffff; }
+  .brand-text span { font-size: 11px; color: #93c5fd; display: block; }
+  .header-actions button {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-left: 6px;
+  }
+  .view {
+    display: none;
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 20px 15px;
+    flex: 1;
+  }
+  .view.active { display: block; }
+  .home-hero {
+    text-align: center;
+    padding: 35px 20px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+  }
+  .hero-logo-big {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 15px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 8px 20px rgba(37,99,235,0.3);
+  }
+  .hero-logo-big span { font-size: 26px; font-weight: 900; letter-spacing: 1px; }
+  .hero-logo-big small { font-size: 10px; color: #bfdbfe; }
+  .home-hero h2 { font-size: 24px; margin-bottom: 8px; }
+  .home-hero p { color: #64748b; font-size: 14px; max-width: 580px; margin: 0 auto 28px; }
+  .portal-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .p-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .p-card:hover {
+    border-color: var(--accent);
+    background: #ffffff;
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(37,99,235,0.12);
+  }
+  .p-card .icon { font-size: 42px; margin-bottom: 12px; }
+  .p-card h3 { font-size: 20px; color: #1e3a8a; margin-bottom: 8px; }
+  .p-card p { font-size: 13px; color: #475569; margin-bottom: 18px; }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-warning { background: var(--warning); color: #0f172a; }
+  .btn-dark { background: var(--primary); color: white; }
+  .exam-grid {
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .exam-grid { grid-template-columns: 1fr; }
+  }
+  .panel-box {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+  }
+  .side-timer-box {
+    background: #0f172a;
+    color: white;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    position: sticky;
+    top: 75px;
+  }
+  .countdown-clock {
+    font-size: 40px;
+    font-weight: 800;
+    font-family: monospace;
+    color: #38bdf8;
+    margin: 10px 0;
+    background: rgba(255,255,255,0.07);
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(56,189,248,0.3);
+  }
+  .countdown-clock.danger { color: #f87171; border-color: #f87171; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #334155;
+  }
+  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  .typing-area {
+    width: 100%;
+    height: 240px;
+    font-size: 20px;
+    line-height: 1.7;
+    padding: 14px;
+    border: 2px solid #94a3b8;
+    border-radius: 10px;
+    background: #fffbeb;
+    resize: vertical;
+  }
+  .keyboard-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .result-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin: 15px 0;
+  }
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .stat-card .val { font-size: 20px; font-weight: 800; }
+  .stat-card .lbl { font-size: 12px; color: #64748b; }
+  .diff-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    padding: 15px;
+    border-radius: 10px;
+    line-height: 2;
+    font-size: 18px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .word-correct {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin: 2px;
+    display: inline-block;
+  }
+  .word-wrong {
+    background-color: #fee2e2;
+    color: #991b1b;
+    text-decoration: line-through;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin: 2px;
+    display: inline-block;
+  }
+  .word-extra {
+    background-color: #fef08a;
+    color: #854d0e;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin: 2px;
+    display: inline-block;
+  }
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-box {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 360px;
+    text-align: center;
+  }
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand" onclick="goHome()">
+    <div class="logo-box">SSC</div>
+    <div class="brand-text">
+      <h1>SSC STENO MASTER</h1>
+      <span>हिंदी डिक्टेशन • शॉर्टहैंड • टाइपिंग</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button onclick="goHome()">🏠 होम</button>
+    <button onclick="toggleFullScreen()">⛶ फुल स्क्रीन</button>
+  </div>
+</header>
+
+<div id="homeView" class="view active">
+  <div class="home-hero">
+    <div class="hero-logo-big">
+      <span>SSC</span>
+      <small>STENO APP</small>
+    </div>
+    <h2>SSC स्टेनोग्राफर हिंदी डिक्टेशन ऐप</h2>
+    <p>लाइव डिक्टेशन रिकॉर्डिंग, उल्टा टाइमर, Remington Gail व Kruti Dev हिंदी टाइपिंग और सटीक SSC कलर रिजल्ट।</p>
+
+    <div class="portal-cards">
+      <div class="p-card" onclick="openStudentPanel()">
+        <div class="icon">🎧</div>
+        <h3>Student Panel (छात्र पैनल)</h3>
+        <p>डिक्टेशन सुनें, Shorthand लिखें, Remington Gail / Kruti Dev में टाइप करें और Accuracy देखें।</p>
+        <button class="btn btn-primary">प्रैक्टिस शुरू करें →</button>
+      </div>
+
+      <div class="p-card" onclick="promptTeacherLogin()">
+        <div class="icon">👨‍🏫</div>
+        <h3>Teacher Panel (शिक्षक पैनल)</h3>
+        <p>आवाज़ रिकॉर्ड करें या लिंक डालें, हिंदी मैटर अपलोड करें, Shorthand जोड़ें और लिस्ट बनाएं।</p>
+        <button class="btn btn-dark">शिक्षक लॉगिन (Password) 🔒</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="passwordModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>🔐 शिक्षक पैनल लॉगिन</h3>
+    <p style="font-size:13px; color:#64748b; margin:8px 0 15px;">पासवर्ड दर्ज करें (1998)</p>
+    <input type="password" id="teacherPassInput" placeholder="पासवर्ड डालें..." style="text-align:center; font-size:18px; margin-bottom:15px;" onkeyup="if(event.key==='Enter') verifyTeacher()">
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="btn btn-primary" onclick="verifyTeacher()">लॉगिन करें</button>
+      <button class="btn btn-danger" onclick="closeModal()">रद्द करें</button>
+    </div>
+  </div>
+</div>
+
+<div id="teacherView" class="view">
+  <div class="exam-grid">
+    <div>
+      <div class="panel-box">
+        <h3 style="margin-bottom:15px; color:#1e3a8a;">➕ नया डिक्टेशन सेट तैयार करें</h3>
+
+        <div class="form-group">
+          <label>प्रैक्टिस सेट का नाम (Title):</label>
+          <input type="text" id="tTitle" placeholder="जैसे: SSC Set 02 - संसदीय कार्यवाही (80 WPM)">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>स्पीड (WPM):</label>
+            <select id="tWpm">
+              <option value="60">60 WPM</option>
+              <option value="80" selected>80 WPM (Grade D)</option>
+              <option value="100">100 WPM (Grade C)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>समय (मिनट):</label>
+            <input type="number" id="tTime" value="10" min="1" max="60">
+          </div>
+        </div>
+
+        <div class="form-group" style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #cbd5e1;">
+          <label>🎙️ डिक्टेशन ऑडियो (माइक से रिकॉर्ड करें या लिंक डालें):</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button type="button" class="btn btn-danger" id="recStartBtn" onclick="startRecording()">🔴 रिकॉर्डिंग शुरू</button>
+            <button type="button" class="btn btn-dark" id="recStopBtn" onclick="stopRecording()" disabled>⏹ रोकें</button>
+            <span id="recStatus" style="align-self:center; font-size:13px; font-weight:bold; color:#dc2626;"></span>
+          </div>
+          <audio id="recPreview" controls style="width:100%; display:none; margin-bottom:10px;"></audio>
+          <label style="font-size:13px;">या ऑडियो का सीधा लिंक (Audio URL / MP3 Link) पेस्ट करें:</label>
+          <input type="text" id="tAudioLink" placeholder="https://example.com/dictation.mp3">
+        </div>
+
+        <div class="form-group">
+          <label>📄 मूल हिंदी मैटर (पैराग्राफ लिखें या .txt फ़ाइल अपलोड करें):</label>
+          <input type="file" id="tFileUpload" accept=".txt" onchange="handleMatterFile(event)" style="margin-bottom:8px;">
+          <textarea id="tMatterText" rows="5" placeholder="यहाँ पूरा हिंदी डिक्टेशन मैटर पेस्ट करें..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>✍️ Shorthand Outlines (संकेतलिपि इमेज अपलोड करें या नोट्स लिखें):</label>
+          <input type="file" id="tShorthandImg" accept="image/*" onchange="handleShorthandImage(event)" style="margin-bottom:8px;">
+          <textarea id="tShorthandText" rows="2" placeholder="कठिन शब्दों की Shorthand आउटलाइन यहाँ लिखें..."></textarea>
+        </div>
+
+        <button class="btn btn-success" style="width:100%; padding:14px; font-size:15px;" onclick="publishPracticeSet()">✅ प्रैक्टिस लिस्ट में जोड़ें (Publish to Students)</button>
+      </div>
+
+      <div class="panel-box">
+        <h3 style="margin-bottom:12px;">📋 उपलब्ध प्रैक्टिस सेट्स (Student List)</h3>
+        <div id="teacherListContainer"></div>
+      </div>
+    </div>
+
+    <div class="side-timer-box">
+      <div style="font-size:12px; color:#94a3b8;">⏱️ डिक्टेशन उल्टा टाइमर</div>
+      <div class="countdown-clock" id="teacherClock">10:00</div>
+      <div style="display:flex; gap:6px; justify-content:center; margin-top:10px;">
+        <input type="number" id="tSideMin" value="10" min="1" max="60" style="width:65px; text-align:center;">
+        <button class="btn btn-primary" onclick="startSideTimer('teacherClock', 'tSideMin')">शुरू</button>
+        <button class="btn btn-danger" onclick="stopSideTimer()">रोकें</button>
+      </div>
+      <p style="font-size:12px; color:#94a3b8; margin-top:12px;">लाइव डिक्टेशन बोलते समय समय देखने के लिए उपयोग करें।</p>
+    </div>
+  </div>
+</div>
+
+<div id="studentView" class="view">
+  <div class="exam-grid">
+    <div>
+      <div class="panel-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+          <div style="flex:1; min-width:220px;">
+            <label style="font-weight:bold; font-size:13px; color:#64748b;">प्रैक्टिस मैटर चुनें:</label>
+            <select id="sPassageSelect" onchange="loadStudentMatter()"></select>
+          </div>
+          <div>
+            <label style="font-weight:bold; font-size:13px; color:#64748b;">कीबोर्ड लेआउट (Hindi Font):</label>
+            <select id="keyboardLayout" onchange="updateKeyboardBadge()">
+              <option value="remington">Remington Gail (SSC)</option>
+              <option value="krutidev">Kruti Dev 010 (Remington)</option>
+              <option value="normal">Normal / System Hindi</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:15px; border-radius:10px; margin-bottom:15px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong id="sCurrentTitle" style="color:#1e3a8a; font-size:16px;">मैटर लोड हो रहा है...</strong>
+              <div style="font-size:13px; color:#475569;">स्पीड: <b id="sWpmBadge">80</b> WPM | समय: <b id="sTimeBadge">10</b> मिनट</div>
+            </div>
+            <div>
+              <button class="btn btn-success" onclick="playStudentDictation()">▶ डिक्टेशन चलाएं</button>
+              <button class="btn btn-danger" onclick="stopStudentDictation()">⏹ रोकें</button>
+            </div>
+          </div>
+          <audio id="studentAudioPlayer" controls style="width:100%; margin-top:12px; display:none;"></audio>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <label style="font-weight:bold;">⌨️ टाइपिंग बॉक्स (Backspace व बीच में एडिटिंग चालू है):</label>
+          <span class="keyboard-badge" id="kbStatusBadge">सक्रिय लेआउट: Remington Gail</span>
+        </div>
+        <textarea id="studentTypingBox" class="typing-area" placeholder="यहाँ हिंदी में टाइप करें..." onkeydown="handleHindiTyping(event)"></textarea>
+
+        <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:13px; color:#64748b;">टाइप किए गए शब्द: <b id="liveWordCount">0</b></span>
+          <button class="btn btn-primary" style="font-size:15px; padding:12px 24px;" onclick="submitStudentTest()">📊 टेस्ट सबमिट करें (Check SSC Result)</button>
+        </div>
+      </div>
+
+      <div id="sscResultSection" class="panel-box" style="display:none; border-top:5px solid #2563eb;">
+        <h2 style="color:#1e3a8a; margin-bottom:5px;">📊 SSC परीक्षा परिणाम (Result Analysis)</h2>
+        <p style="font-size:13px; color:#64748b; margin-bottom:15px;">रंग संकेत: <span class="word-correct">हरा = सही शब्द</span> <span class="word-wrong">लाल = गलत/छूटा शब्द</span> <span class="word-extra">पीला = अतिरिक्त शब्द</span></p>
+
+        <div class="result-summary">
+          <div class="stat-card">
+            <div class="val" id="resTotal" style="color:#0f172a;">0</div>
+            <div class="lbl">कुल मूल शब्द</div>
+          </div>
+          <div class="stat-card">
+            <div class="val" id="resCorrect" style="color:#16a34a;">0</div>
+            <div class="lbl">सही शब्द (Green)</div>
+          </div>
+          <div class="stat-card">
+            <div class="val" id="resWrong" style="color:#dc2626;">0</div>
+            <div class="lbl">गलत/छूटे (Red)</div>
+          </div>
+          <div class="stat-card">
+            <div class="val" id="resExtra" style="color:#ca8a04;">0</div>
+            <div class="lbl">अतिरिक्त (Yellow)</div>
+          </div>
+          <div class="stat-card" style="background:#eff6ff; border-color:#93c5fd;">
+            <div class="val" id="resAccuracy" style="color:#1d4ed8;">0%</div>
+            <div class="lbl">सटीकता (Accuracy)</div>
+          </div>
+        </div>
+
+        <h4 style="margin:15px 0 8px;">🔍 शब्द-दर-शब्द तुलना (Word Comparison):</h4>
+        <div id="diffOutputBox" class="diff-box"></div>
+
+        <div style="margin-top:20px; background:#fffbeb; border:1.5px solid #fcd34d; padding:15px; border-radius:10px;">
+          <h4 style="color:#92400e; margin-bottom:8px;">✍️ Shorthand Outlines (संकेतलिपि मिलान):</h4>
+          <p id="resShorthandText" style="font-size:15px; color:#1e293b; white-space:pre-wrap;"></p>
+          <img id="resShorthandImg" style="max-width:100%; border-radius:8px; margin-top:10px; display:none; border:1px solid #cbd5e1;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="side-timer-box">
+      <div style="font-size:12px; color:#94a3b8;">⏳ शेष समय (SSC Timer)</div>
+      <div class="countdown-clock" id="studentClock">10:00</div>
+      <div style="display:flex; gap:6px; justify-content:center; margin-top:10px;">
+        <button class="btn btn-success" onclick="startStudentTimer()">▶ शुरू</button>
+        <button class="btn btn-warning" onclick="pauseStudentTimer()">⏸ रोकें</button>
+        <button class="btn btn-danger" onclick="resetStudentTimer()">↺ रीसेट</button>
+      </div>
+      <div style="margin-top:15px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1); font-size:12px; color:#cbd5e1; text-align:left;">
+        <div>• समय समाप्त होने पर टेस्ट स्वतः सबमिट हो जाएगा।</div>
+        <div style="margin-top:4px;">• बीच में किसी भी शब्द पर कर्सर ले जाकर सुधार संभव है।</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let practiceSets = JSON.parse(localStorage.getItem('sscStenoData')) || [
+  {
+    id: 1,
+    title: "SSC Model Set 01 - राष्ट्रीय विकास और युवा",
+    wpm: 80,
+    time: 10,
+    audioData: "",
+    audioLink: "",
+    matter: "अध्यक्ष महोदय मैं आपका बहुत आभारी हूँ कि आपने मुझे इस महत्वपूर्ण विषय पर अपने विचार व्यक्त करने का अवसर प्रदान किया है। हमारे देश की प्रगति में युवाओं की भूमिका सबसे महत्वपूर्ण है और हमें उन्हें सही दिशा देने के लिए निरंतर प्रयास करना चाहिए।",
+    shorthandText: "अध्यक्ष महोदय (अ-ध-म लाइन के ऊपर), महत्वपूर्ण (म-ह-प का संक्षिप्त चिह्न), निरंतर प्रयास (न-र-त-र प-र-य-स)।",
+    shorthandImg: ""
+  }
+];
+
+let tempRecordedAudio = "";
+let tempShorthandImg = "";
+let mediaRecorder;
+let audioChunks = [];
+
+function switchView(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  stopStudentDictation();
+}
+function goHome() { switchView('homeView'); }
+
+function toggleFullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+function promptTeacherLogin() {
+  document.getElementById('passwordModal').style.display = 'flex';
+  document.getElementById('teacherPassInput').value = '';
+  document.getElementById('teacherPassInput').focus();
+}
+function closeModal() {
+  document.getElementById('passwordModal').style.display = 'none';
+}
+function verifyTeacher() {
+  const pass = document.getElementById('teacherPassInput').value;
+  if (pass === "1998") {
+    closeModal();
+    switchView('teacherView');
+    renderTeacherList();
+  } else {
+    alert("❌ गलत पासवर्ड! कृपया सही पासवर्ड (1998) डालें।");
+  }
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        tempRecordedAudio = reader.result;
+        const preview = document.getElementById('recPreview');
+        preview.src = tempRecordedAudio;
+        preview.style.display = 'block';
+      };
+    };
+    mediaRecorder.start();
+    document.getElementById('recStartBtn').disabled = true;
+    document.getElementById('recStopBtn').disabled = false;
+    document.getElementById('recStatus').textContent = "● रिकॉर्डिंग चालू है... बोलें";
+  } catch (err) {
+    alert("माइक की अनुमति नहीं मिली। आप नीचे Audio Link डाल सकते हैं या हिंदी मैटर से ऑटो-डिक्टेशन चला सकते हैं।");
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder) {
+    mediaRecorder.stop();
+    document.getElementById('recStartBtn').disabled = false;
+    document.getElementById('recStopBtn').disabled = true;
+    document.getElementById('recStatus').textContent = "✔ रिकॉर्डिंग सेव हो गई!";
+  }
+}
+
+function handleMatterFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { document.getElementById('tMatterText').value = e.target.result; };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function handleShorthandImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { tempShorthandImg = e.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function publishPracticeSet() {
+  const title = document.getElementById('tTitle').value.trim();
+  const wpm = parseInt(document.getElementById('tWpm').value);
+  const time = parseInt(document.getElementById('tTime').value);
+  const audioLink = document.getElementById('tAudioLink').value.trim();
+  const matter = document.getElementById('tMatterText').value.trim();
+  const shorthandText = document.getElementById('tShorthandText').value.trim();
+
+  if (!title || !matter) {
+    alert("कृपया प्रैक्टिस सेट का नाम और हिंदी मैटर अवश्य भरें!");
+    return;
+  }
+
+  const newSet = {
+    id: Date.now(),
+    title,
+    wpm,
+    time,
+    audioData: tempRecordedAudio,
+    audioLink,
+    matter,
+    shorthandText: shorthandText || "इस सेट के लिए कोई अतिरिक्त टेक्स्ट आउटलाइन नहीं जोड़ी गई है।",
+    shorthandImg: tempShorthandImg
+  };
+
+  practiceSets.push(newSet);
+  localStorage.setItem('sscStenoData', JSON.stringify(practiceSets));
+
+  document.getElementById('tTitle').value = '';
+  document.getElementById('tAudioLink').value = '';
+  document.getElementById('tMatterText').value = '';
+  document.getElementById('tShorthandText').value = '';
+  document.getElementById('recPreview').style.display = 'none';
+  document.getElementById('recStatus').textContent = '';
+  tempRecordedAudio = "";
+  tempShorthandImg = "";
+
+  alert("✅ नया प्रैक्टिस सेट सफलतापूर्वक जोड़ दिया गया है! अब यह छात्रों को दिखेगा।");
+  renderTeacherList();
+}
+
+function renderTeacherList() {
+  const container = document.getElementById('teacherListContainer');
+  container.innerHTML = '';
+  practiceSets.forEach((set, idx) => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <div>
+        <strong>${idx + 1}. ${set.title}</strong>
+        <div style="font-size:12px; color:#64748b;">स्पीड: ${set.wpm} WPM | समय: ${set.time} मिनट | ${set.audioData || set.audioLink ? '🎙️ ऑडियो उपलब्ध' : '🔊 ऑटो वॉइस'}</div>
+      </div>
+      <button class="btn btn-danger" style="padding:6px 12px; font-size:12px;" onclick="deleteSet(${set.id})">हटाएं</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function deleteSet(id) {
+  if (practiceSets.length <= 1) {
+    alert("कम से कम एक प्रैक्टिस सेट होना आवश्यक है।");
+    return;
+  }
+  practiceSets = practiceSets.filter(s => s.id !== id);
+  localStorage.setItem('sscStenoData', JSON.stringify(practiceSets));
+  renderTeacherList();
+}
+
+let sideTimerInt;
+function startSideTimer(clockId, inputId) {
+  clearInterval(sideTimerInt);
+  let secs = parseInt(document.getElementById(inputId).value || 10) * 60;
+  sideTimerInt = setInterval(() => {
+    if (secs <= 0) {
+      clearInterval(sideTimerInt);
+      alert("समय समाप्त!");
+      return;
+    }
+    secs--;
+    let m = Math.floor(secs / 60);
+    let s = secs % 60;
+    document.getElementById(clockId).textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }, 1000);
+}
+function stopSideTimer() { clearInterval(sideTimerInt); }
+
+let studentTimerInt;
+let studentSecsRemaining = 600;
+let studentTimerRunning = false;
+
+function openStudentPanel() {
+  switchView('studentView');
+  const select = document.getElementById('sPassageSelect');
+  select.innerHTML = '';
+  practiceSets.forEach((set, index) => {
+    const opt = document.createElement('option');
+    opt.value = index;
+    opt.textContent = `${set.title} (${set.wpm} WPM - ${set.time} Min)`;
+    select.appendChild(opt);
+  });
+  loadStudentMatter();
+}
+
+function loadStudentMatter() {
+  stopStudentDictation();
+  pauseStudentTimer();
+  const idx = document.getElementById('sPassageSelect').value;
+  const set = practiceSets[idx];
+  if (!set) return;
+
+  document.getElementById('sCurrentTitle').textContent = set.title;
+  document.getElementById('sWpmBadge').textContent = set.wpm;
+  document.getElementById('sTimeBadge').textContent = set.time;
+  studentSecsRemaining = set.time * 60;
+  updateStudentClock();
+
+  document.getElementById('studentTypingBox').value = '';
+  document.getElementById('liveWordCount').textContent = '0';
+  document.getElementById('sscResultSection').style.display = 'none';
+
+  const player = document.getElementById('studentAudioPlayer');
+  if (set.audioData) {
+    player.src = set.audioData;
+    player.style.display = 'block';
+  } else if (set.audioLink) {
+    player.src = set.audioLink;
+    player.style.display = 'block';
+  } else {
+    player.style.display = 'none';
+  }
+}
+
+function playStudentDictation() {
+  const idx = document.getElementById('sPassageSelect').value;
+  const set = practiceSets[idx];
+  const player = document.getElementById('studentAudioPlayer');
+
+  if (set.audioData || set.audioLink) {
+    player.play();
+  } else {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(set.matter);
+    utter.lang = 'hi-IN';
+    utter.rate = set.wpm / 95;
+    window.speechSynthesis.speak(utter);
+  }
+  startStudentTimer();
+}
+
+function stopStudentDictation() {
+  window.speechSynthesis.cancel();
+  const player = document.getElementById('studentAudioPlayer');
+  player.pause();
+}
+
+function startStudentTimer() {
+  if (studentTimerRunning) return;
+  studentTimerRunning = true;
+  studentTimerInt = setInterval(() => {
+    if (studentSecsRemaining <= 0) {
+      pauseStudentTimer();
+      alert("⏰ समय समाप्त हो गया है! आपका टेस्ट स्वतः सबमिट हो रहा है।");
+      submitStudentTest();
+      return;
+    }
+    studentSecsRemaining--;
+    updateStudentClock();
+  }, 1000);
+}
+
+function pauseStudentTimer() {
+  studentTimerRunning = false;
+  clearInterval(studentTimerInt);
+}
+
+function resetStudentTimer() {
+  pauseStudentTimer();
+  const idx = document.getElementById('sPassageSelect').value;
+  studentSecsRemaining = (practiceSets[idx]?.time || 10) * 60;
+  updateStudentClock();
+}
+
+function updateStudentClock() {
+  const clock = document.getElementById('studentClock');
+  let m = Math.floor(studentSecsRemaining / 60);
+  let s = studentSecsRemaining % 60;
+  clock.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (studentSecsRemaining <= 60) clock.classList.add('danger');
+  else clock.classList.remove('danger');
+}
+
+const remingtonMap = {
+  'a': 'ो', 'b': 'इ', 'c': 'ब', 'd': 'क', 'e': 'म', 'f': 'ि', 'g': 'ह', 'h': 'ी',
+  'i': 'प', 'j': 'र', 'k': 'ा', 'l': 'स', 'm': 'उ', 'n': 'द', 'o': 'व', 'p': 'च',
+  'q': 'ु', 'r': 'त', 's': 'े', 't': 'ज', 'u': 'न', 'v': 'अ', 'w': 'ू', 'x': 'ग',
+  'y': 'ल', 'z': '्र', ';': 'य', "'": 'श', ',': 'ए', '.': 'ण', '/': 'ध', '[': 'ख', ']': ',',
+  'A': '।', 'B': 'ठ', 'C': 'ब्', 'D': 'क्', 'E': 'म्', 'F': 'थ्', 'G': 'ळ', 'H': 'भ्',
+  'I': 'प्', 'J': 'श्र', 'K': 'ज्ञ', 'L': 'स्', 'M': 'ड', 'N': 'छ', 'O': 'व्', 'P': 'च्',
+  'Q': 'फ', 'R': 'त्', 'S': 'ै', 'T': 'ज्', 'U': 'न्', 'V': 'ट', 'W': 'ॉ', 'X': 'ग्',
+  'Y': 'ल्', 'Z': 'र्', ':': 'रू', '"': 'ष्', '<': 'ढ', '>': 'झ', '?': 'घ्', '{': 'क्ष्', '}': 'द्व'
+};
+
+function updateKeyboardBadge() {
+  const val = document.getElementById('keyboardLayout').value;
+  const badge = document.getElementById('kbStatusBadge');
+  if (val === 'remington') badge.textContent = "सक्रिय लेआउट: Remington Gail";
+  else if (val === 'krutidev') badge.textContent = "सक्रिय लेआउट: Kruti Dev 010";
+  else badge.textContent = "सक्रिय लेआउट: Normal Hindi";
+}
+
+function handleHindiTyping(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const allowedNav = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Tab', ' '];
+
+  setTimeout(() => {
+    const words = document.getElementById('studentTypingBox').value.trim().split(/\s+/).filter(Boolean);
+    document.getElementById('liveWordCount').textContent = words.length;
+  }, 10);
+
+  if (allowedNav.includes(e.key)) return;
+
+  const layout = document.getElementById('keyboardLayout').value;
+  if (layout === 'normal') return;
+
+  if (remingtonMap[e.key]) {
+    e.preventDefault();
+    const textarea = e.target;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const mappedChar = remingtonMap[e.key];
+
+    textarea.value = textarea.value.substring(0, start) + mappedChar + textarea.value.substring(end);
+    textarea.selectionStart = textarea.selectionEnd = start + mappedChar.length;
+  }
+}
+
+function submitStudentTest() {
+  pauseStudentTimer();
+  stopStudentDictation();
+
+  const idx = document.getElementById('sPassageSelect').value;
+  const set = practiceSets[idx];
+  const origWords = set.matter.trim().split(/\s+/).filter(Boolean);
+  const typedWords = document.getElementById('studentTypingBox').value.trim().split(/\s+/).filter(Boolean);
+
+  let correct = 0;
+  let wrongOrMissed = 0;
+  let extra = 0;
+  let diffHTML = "";
+
+  const maxLen = Math.max(origWords.length, typedWords.length);
+
+  for (let i = 0; i < maxLen; i++) {
+    if (i < origWords.length && i < typedWords.length) {
+      if (origWords[i] === typedWords[i]) {
+        correct++;
+        diffHTML += `<span class="word-correct">${typedWords[i]}</span> `;
+      } else {
+        wrongOrMissed++;
+        diffHTML += `<span class="word-wrong" title="सही शब्द: ${origWords[i]}">${typedWords[i]} (${origWords[i]})</span> `;
+      }
+    } else if (i < origWords.length) {
+      wrongOrMissed++;
+      diffHTML += `<span class="word-wrong">[छूटा: ${origWords[i]}]</span> `;
+    } else {
+      extra++;
+      diffHTML += `<span class="word-extra">+${typedWords[i]}</span> `;
+    }
+  }
+
+  const totalErrors = wrongOrMissed + extra;
+  let accuracy = origWords.length > 0 ? (((origWords.length - totalErrors) / origWords.length) * 100) : 0;
+  if (accuracy < 0) accuracy = 0;
+
+  document.getElementById('resTotal').textContent = origWords.length;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrongOrMissed;
+  document.getElementById('resExtra').textContent = extra;
+  document.getElementById('resAccuracy').textContent = accuracy.toFixed(2) + "%";
+  document.getElementById('diffOutputBox').innerHTML = diffHTML;
+
+  document.getElementById('resShorthandText').textContent = set.shorthandText;
+  const shImg = document.getElementById('resShorthandImg');
+  if (set.shorthandImg) {
+    shImg.src = set.shorthandImg;
+    shImg.style.display = 'block';
+  } else {
+    shImg.style.display = 'none';
+  }
+
+  document.getElementById('sscResultSection').style.display = 'block';
+  document.getElementById('sscResultSection').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
