@@ -3,137 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="theme-color" content="#0f172a">
 <title>हिंदी शॉर्टहैंड प्रैक्टिस ऐप</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #eef2f6; margin: 0; padding: 0; color: #1e293b; }
-  #splash { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a, #2563eb); color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.4s ease; }
-  .logo-box { width: 100px; height: 100px; background: #fff; border-radius: 26px; display: flex; justify-content: center; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.35); font-size: 50px; }
-  .splash-title { font-size: 22px; font-weight: 700; margin: 16px 0 5px; }
-  .loader { margin-top: 22px; width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.25); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 3px 10px rgba(30,58,138,0.2); }
-  .header-left { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-  .mini-logo { width: 36px; height: 36px; background: #fff; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 19px; }
-  .header h1 { font-size: 16px; margin: 0; font-weight: 700; }
-  .teacher-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .container { max-width: 760px; margin: 14px auto; padding: 0 12px 45px; }
-  .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 14px; border: 1px solid #e2e8f0; }
+  body { margin: 0; background: #eef2f6; color: #1e293b; }
+  .app-bar { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .brand-icon { width: 38px; height: 38px; background: #fff; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+  .brand h1 { font-size: 16px; margin: 0; }
+  .brand small { color: #93c5fd; font-size: 11px; display: block; }
+  .t-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .container { max-width: 740px; margin: 0 auto; padding: 14px 14px 50px; }
+  .hero { background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(37,99,235,0.25); }
+  .hero h2 { margin: 0 0 5px; font-size: 18px; }
+  .hero p { margin: 0; font-size: 13px; color: #dbeafe; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); margin-bottom: 14px; border: 1px solid #e2e8f0; }
   .sec { display: none; } .sec.active { display: block; }
-  .test-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; margin-right: 5px; }
-  .start-btn { background: #2563eb; color: #fff; border: none; padding: 9px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  label { display: block; font-weight: 600; margin: 12px 0 5px; font-size: 14px; }
-  input, select, textarea { width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: #f8fafc; outline: none; }
-  textarea:focus, input:focus { border-color: #2563eb; background: #fff; }
-  #typed { font-size: 20px; line-height: 1.7; min-height: 190px; }
-  .kb-switcher { display: flex; gap: 6px; background: #f1f5f9; padding: 5px; border-radius: 10px; margin: 10px 0; }
-  .kb-btn { flex: 1; padding: 8px 6px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent; color: #475569; transition: 0.2s; }
-  .kb-btn.active { background: #1e3a8a; color: #fff; box-shadow: 0 2px 5px rgba(30,58,138,0.25); }
-  .edit-tools { display: flex; gap: 8px; margin-top: 8px; }
-  .btn-back { flex: 1.3; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 10px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; }
-  .btn-clr { flex: 0.8; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 10px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; }
-  .btn { padding: 11px 16px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
-  .btn-primary { background: #2563eb; color: #fff; width: 100%; margin-top: 12px; }
+  .test-item { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 5px solid #2563eb; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin: 4px 4px 0 0; }
+  .btn { padding: 11px 15px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 14px; }
+  .btn-blue { background: #2563eb; color: #fff; }
   .btn-green { background: #10b981; color: #fff; width: 100%; margin-top: 12px; font-size: 15px; }
-  .btn-red { background: #ef4444; color: #fff; } .btn-gray { background: #64748b; color: #fff; }
-  canvas { border: 2px dashed #3b82f6; background: #fffbeb; width: 100%; height: 190px; touch-action: none; border-radius: 10px; }
-  .timer-box { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 10px 15px; border-radius: 10px; font-size: 19px; font-weight: 700; display: flex; justify-content: space-between; margin: 12px 0; font-variant-numeric: tabular-nums; }
+  .btn-red { background: #ef4444; color: #fff; }
+  .btn-gray { background: #64748b; color: #fff; }
+  label { display: block; font-weight: 700; margin: 12px 0 5px; font-size: 13.5px; color: #334155; }
+  input, textarea { width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #f8fafc; outline: none; }
+  input:focus, textarea:focus { border-color: #2563eb; background: #fff; }
+  #typed { font-size: 19px; line-height: 1.7; min-height: 170px; }
+  .pill-bar { display: flex; gap: 6px; background: #f1f5f9; padding: 5px; border-radius: 10px; margin: 8px 0; }
+  .pill-btn { flex: 1; padding: 8px 5px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent; color: #475569; }
+  .pill-btn.active { background: #1e3a8a; color: #fff; }
+  .tools { display: flex; gap: 8px; margin-top: 8px; }
+  .btn-back { flex: 1.4; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 10px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+  .btn-clr { flex: 0.7; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 10px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+  .timer-box { background: #fef2f2; border: 1.5px solid #fecaca; color: #dc2626; padding: 11px 15px; border-radius: 10px; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
+  .adj-row { display: flex; gap: 8px; margin-top: 8px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; }
+  .adj-row div { flex: 1; }
+  canvas { border: 2px dashed #3b82f6; background: #fffbeb; width: 100%; height: 170px; touch-action: none; border-radius: 10px; display: block; }
   .res { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 12px; margin-top: 15px; display: none; }
-  .ok { color: #15803d; font-weight: 700; } .err { color: #dc2626; text-decoration: line-through; } .miss { background: #fef3c7; color: #b45309; padding: 2px 5px; }
-  img { max-width: 100%; margin-top: 10px; border-radius: 8px; }
-  #passModal { position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; justify-content: center; align-items: center; z-index: 500; padding: 15px; }
-  .modal-card { background: #fff; padding: 22px; border-radius: 16px; width: 100%; max-width: 340px; text-align: center; }
+  .ok { color: #15803d; font-weight: 700; } .err { color: #dc2626; text-decoration: line-through; } .miss { background: #fef3c7; color: #b45309; padding: 2px 5px; border-radius: 4px; font-weight: 600; }
+  img { max-width: 100%; margin-top: 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fffbeb; }
+  #modal { position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; justify-content: center; align-items: center; z-index: 500; padding: 15px; }
+  .m-box { background: #fff; padding: 22px; border-radius: 16px; width: 100%; max-width: 320px; text-align: center; }
 </style>
 </head>
 <body>
 
-<div id="splash">
-  <div class="logo-box">✍️</div>
-  <div class="splash-title">हिंदी शॉर्टहैंड प्रैक्टिस ऐप</div>
-  <p style="color:#bfdbfe;margin:0;font-size:14px">स्टेनोग्राफी डिक्टेशन एवं SSC टाइपिंग टेस्ट</p>
-  <div class="loader"></div>
-</div>
-
-<div class="header">
-  <div class="header-left" onclick="goHome()">
-    <div class="mini-logo">✍️</div>
-    <div><h1>हिंदी शॉर्टहैंड ऐप</h1><small style="color:#dbeafe">स्टूडेंट प्रैक्टिस पोर्टल</small></div>
+<div class="app-bar">
+  <div class="brand" onclick="goHome()">
+    <div class="brand-icon">✍️</div>
+    <div><h1>हिंदी शॉर्टहैंड ऐप</h1><small>SSC स्टेनोग्राफी एवं टाइपिंग टेस्ट</small></div>
   </div>
-  <button class="teacher-btn" onclick="openTeacherAuth()">🔒 टीचर पैनल</button>
+  <button class="t-btn" onclick="openAuth()">🔒 टीचर पैनल</button>
 </div>
 
-<div id="passModal">
-  <div class="modal-card">
+<div id="modal">
+  <div class="m-box">
     <div style="font-size:36px">🔐</div>
-    <h3 style="margin:5px 0">टीचर लॉगिन</h3>
-    <p style="font-size:13px;color:#64748b">टेस्ट जोड़ने के लिए पासवर्ड डालें</p>
-    <input type="password" id="passInput" placeholder="पासवर्ड डालें..." style="text-align:center;font-size:18px;letter-spacing:3px">
-    <button class="btn btn-primary" onclick="verifyPass()">लॉगिन करें</button>
-    <button class="btn btn-gray" style="width:100%;margin-top:8px" onclick="closeModal()">रद्द करें</button>
+    <h3 style="margin:6px 0">टीचर लॉगिन</h3>
+    <input type="password" id="passIn" placeholder="पासवर्ड डालें" style="text-align:center;font-size:18px;letter-spacing:4px">
+    <button class="btn btn-blue" style="width:100%;margin-top:10px" onclick="checkPass()">लॉगिन करें</button>
+    <button class="btn btn-gray" style="width:100%;margin-top:8px" onclick="closeAuth()">रद्द करें</button>
   </div>
 </div>
 
 <div class="container">
   <div id="secList" class="sec active">
+    <div class="hero">
+      <h2>🎯 स्टेनोग्राफी डिक्टेशन प्रैक्टिस</h2>
+      <p>60, 80, 100 WPM या Custom स्पीड और टाइमिंग के साथ अपनी शॉर्टहैंड व टाइपिंग जांचें।</p>
+    </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 style="margin:0;font-size:18px">📋 उपलब्ध टेस्ट की सूची</h2>
-        <span class="badge" id="testCount">0 टेस्ट</span>
+        <h3 style="margin:0;font-size:16px">📋 उपलब्ध प्रैक्टिस टेस्ट</h3>
+        <span class="badge" id="tCount">0 टेस्ट</span>
       </div>
-      <div id="testListContainer"></div>
+      <div id="listBox"></div>
     </div>
   </div>
 
   <div id="secExam" class="sec">
     <button class="btn btn-gray" onclick="goHome()" style="margin-bottom:10px;padding:7px 12px;font-size:13px">⬅️ वापस जाएं</button>
     <div class="card">
-      <h2 id="dTitle" style="margin:0 0 6px;color:#1e3a8a;font-size:18px">टेस्ट</h2>
-      <div style="margin-bottom:10px">
-        <span class="badge">स्पीड: <b id="dSpeed">80</b> WPM</span>
-        <span class="badge">समय: <b id="dTime">10</b> मिनट</span>
+      <h2 id="eTitle" style="margin:0 0 5px;color:#1e3a8a;font-size:18px">टेस्ट</h2>
+      <div>
+        <span class="badge">स्पीड: <b id="eSpeed">80</b> WPM</span>
+        <span class="badge">समय: <b id="eTime">10</b> मिनट</span>
       </div>
+
       <label>🎧 डिक्टेशन सुनें:</label>
-      <audio id="aud2" controls style="width:100%"></audio>
-      <p id="noAudMsg" style="font-size:13px;color:#d97706;display:none;margin:5px 0">⚠️ इस टेस्ट में ऑडियो नहीं है, आप सीधे टाइपिंग शुरू कर सकते हैं।</p>
-      <div class="timer-box"><span>⏳ शेष समय:</span><span id="cd">10:00</span></div>
-      <button class="btn btn-primary" id="startBtn" onclick="startTimer()">⏱️ टाइपिंग शुरू करें</button>
+      <audio id="eAud" controls style="width:100%"></audio>
+      <p id="noAud" style="font-size:13px;color:#d97706;display:none;margin:5px 0">⚠️ इस टेस्ट में ऑडियो नहीं है, सीधे टाइपिंग शुरू करें।</p>
 
-      <label style="margin-top:14px">⌨️ कीबोर्ड लेआउट चुनें (SSC Pattern):</label>
-      <div class="kb-switcher">
-        <button type="button" class="kb-btn active" id="kbGail" onclick="setKbMode('gail')">Remington Gail</button>
-        <button type="button" class="kb-btn" id="kbKruti" onclick="setKbMode('kruti')">Kruti Dev 010</button>
-        <button type="button" class="kb-btn" id="kbNormal" onclick="setKbMode('normal')">Normal / Phone</button>
+      <label>⚡ प्रैक्टिस स्पीड (WPM) चुनें या कस्टम डालें:</label>
+      <div class="pill-bar" id="stuWpmBar">
+        <button type="button" class="pill-btn" onclick="pickStuWpm(60,this)">60 WPM</button>
+        <button type="button" class="pill-btn active" onclick="pickStuWpm(80,this)">80 WPM</button>
+        <button type="button" class="pill-btn" onclick="pickStuWpm(100,this)">100 WPM</button>
+        <button type="button" class="pill-btn" onclick="pickStuWpm('custom',this)">Custom</button>
+      </div>
+      <div class="adj-row">
+        <div>
+          <small style="font-weight:700;color:#475569">🎯 लक्ष्य स्पीड (WPM):</small>
+          <input type="number" id="stuWpm" value="80" min="10" max="250" style="padding:8px;margin-top:4px;font-weight:700">
+        </div>
+        <div>
+          <small style="font-weight:700;color:#475569">⏱️ टाइमिंग (मिनट):</small>
+          <input type="number" id="stuTime" value="10" min="1" max="120" style="padding:8px;margin-top:4px;font-weight:700" onchange="updateStuTime()">
+        </div>
       </div>
 
-      <textarea id="typed" rows="6" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
-        placeholder="पहले 'टाइपिंग शुरू करें' दबाएं... सुधारने के लिए कहीं भी टैप करें।" disabled></textarea>
+      <div class="timer-box">
+        <span>⏳ शेष समय:</span>
+        <span id="cd">10:00</span>
+      </div>
+      <button class="btn btn-blue" style="width:100%" id="startBtn" onclick="startExam()">▶️ टाइमर और टाइपिंग शुरू करें</button>
 
-      <div class="edit-tools">
-        <button type="button" class="btn-back" onclick="cursorBackspace()">⌫ Backspace</button>
-        <button type="button" class="btn-clr" onclick="clearTypedBox()">🔄 साफ़ करें</button>
+      <label>⌨️ कीबोर्ड लेआउट:</label>
+      <div class="pill-bar" id="kbBar">
+        <button type="button" class="pill-btn active" onclick="setKb('gail',this)">Remington Gail</button>
+        <button type="button" class="pill-btn" onclick="setKb('kruti',this)">Kruti Dev 010</button>
+        <button type="button" class="pill-btn" onclick="setKb('normal',this)">Normal / Phone</button>
       </div>
 
-      <button class="btn btn-green" onclick="checkTest()">✅ सबमिट करें और रिजल्ट देखें</button>
+      <textarea id="typed" rows="6" spellcheck="false" autocomplete="off" placeholder="पहले 'टाइमर और टाइपिंग शुरू करें' दबाएं... बीच में सुधारने के लिए वहाँ टैप करें।" disabled></textarea>
+      <div class="tools">
+        <button type="button" class="btn-back" onclick="curBack()">⌫ Backspace (कर्सर से मिटाएं)</button>
+        <button type="button" class="btn-clr" onclick="clrBox()">🔄 साफ़ करें</button>
+      </div>
+      <button class="btn btn-green" onclick="submitExam()">✅ सबमिट करें और रिजल्ट देखें</button>
 
       <div id="res" class="res">
         <h3 style="margin-top:0;color:#15803d">📊 परीक्षा परिणाम</h3>
-        <p>कुल शब्द: <b id="tot">0</b> | सही: <b id="cor" class="ok">0</b> | गलत/छूटे: <b id="wrg" style="color:red">0</b> | शुद्धता: <b id="acc">0%</b></p>
-        <div id="diff" style="background:#fff;padding:12px;border-radius:8px;line-height:1.8"></div>
-        <div id="outlineBox" style="margin-top:12px;display:none"><h4>✍️ सही शॉर्टहैंड आउटलाइन:</h4><img id="outImg" src=""></div>
+        <p style="font-size:14px;line-height:1.7">
+          कुल शब्द: <b id="tot">0</b> | सही: <b id="cor" class="ok">0</b> | गलत/छूटे: <b id="wrg" style="color:red">0</b><br>
+          शुद्धता: <b id="acc">0%</b> | आपकी स्पीड: <b id="netWpm" style="color:#1e3a8a">0 WPM</b> | समय: <b id="timeTaken">00:00</b>
+        </p>
+        <div id="diff" style="background:#fff;padding:12px;border-radius:8px;line-height:1.9;border:1px solid #dcfce7"></div>
+        <div id="outBox" style="margin-top:12px;display:none">
+          <h4 style="margin:0 0 5px;color:#1e3a8a">✍️ सही शॉर्टहैंड आउटलाइन:</h4>
+          <img id="outImg" src="">
+        </div>
       </div>
-    </div>
-  </div>
-
-  <div id="secTeacher" class="sec">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2 style="margin:0;font-size:18px">👨‍🏫 टीचर पैनल</h2>
-        <button class="btn btn-gray" onclick="goHome()" style="padding:6px 12px;font-size:12px">बाहर निकलें</button>
-      </div>
-      <label>टेस्ट का नाम:</label>
-      <input type="text" id="title" placeholder="उदाहरण: Steno Test 1">
-      <div style="display:flex;gap:10px">
