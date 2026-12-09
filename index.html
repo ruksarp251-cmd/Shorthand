@@ -1016,16 +1016,16 @@ function submitStudentTest() {
   document.getElementById('b55').onclick = function() { selMin = 55; resetStudentTimer(); };
   document.getElementById('b65').onclick = function() { selMin = 65; resetStudentTimer(); };
 })();
-</script>
 <script>
-<script>
+document.querySelectorAll('.side-timer-box div[style]').forEach(el => el.remove());
 let tM=65,tS=3900,tI=0,c=document.getElementById('studentClock');
-if(c){c.innerText='65:00';c.insertAdjacentHTML('afterend','<div style="margin:10px 0"><button class="btn btn-primary" onclick="sT(55)">55 मिनट</button> <button class="btn btn-primary" onclick="sT(65)">65 मिनट</button></div>');}
+if(c){
+  c.innerText='65:00';
+  c.insertAdjacentHTML('afterend','<div style="margin:10px 0"><button type="button" class="btn btn-primary" onclick="sT(55)">55 मिनट</button> <button type="button" class="btn btn-primary" onclick="sT(65)">65 मिनट</button></div>');
+}
 function uC(){let m=Math.floor(tS/60),s=tS%60;c.innerText=(m<10?'0'+m:m)+':'+(s<10?'0'+s:s);}
 function sT(m){tM=m;resetStudentTimer();}
 function pauseStudentTimer(){clearInterval(tI);tI=0;}
 function resetStudentTimer(){pauseStudentTimer();tS=tM*60;uC();}
 function startStudentTimer(){if(!tI)tI=setInterval(()=>{if(tS>0){tS--;uC();}else{pauseStudentTimer();alert('समय समाप्त!');submitStudentTest();}},1000);}
 </script>
-<style>.side-timer-box div[style*="
-<script>document.querySelectorAll('#b55,#b65').forEach(e=>e.parentElement.remove());</script>
