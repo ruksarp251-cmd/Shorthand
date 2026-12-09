@@ -1027,3 +1027,4 @@ function pauseStudentTimer(){clearInterval(tI);tI=0;}
 function resetStudentTimer(){pauseStudentTimer();tS=tM*60;uC();}
 function startStudentTimer(){if(!tI)tI=setInterval(()=>{if(tS>0){tS--;uC();}else{pauseStudentTimer();alert('समय समाप्त!');submitStudentTest();}},1000);}
 </script>
+<style>.side-timer-box div[style*="
