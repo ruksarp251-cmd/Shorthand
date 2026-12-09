@@ -953,3 +953,67 @@ function submitStudentTest() {
   document.getElementById('b65').onclick = function() { selMin = 65; resetStudentTimer(); };
 })();
 </script>
+<script>
+(function() {
+  let selMin = 65, secLeft = 3900, tmr = null;
+  let clk = document.getElementById('studentClock');
+  if (!clk) return;
+
+  clk.innerText = '65:00';
+  let box = document.createElement('div');
+  box.style = 'display:flex; gap:8px; justify-content:center; margin:10px 0;';
+  box.innerHTML = '<button type="button" class="btn btn-primary" id="b55">55 मिनट</button><button type="button" class="btn btn-primary" id="b65">65 मिनट</button>';
+  clk.after(box);
+
+  function show() {
+    let m = Math.floor(secLeft / 60), s = secLeft % 60;
+    clk.innerText = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+    clk.classList.toggle('danger', secLeft <= 60);
+  }
+
+  window.pauseStudentTimer = function() { clearInterval(tmr); tmr = null; };
+  window.resetStudentTimer = function() { pauseStudentTimer(); secLeft = selMin * 60; show(); };
+  window.startStudentTimer = function() {
+    if (tmr) return;
+    tmr = setInterval(function() {
+      if (secLeft > 0) { secLeft--; show(); }
+      else { pauseStudentTimer(); alert('समय समाप्त!'); if (window.submitStudentTest) submitStudentTest(); }
+    }, 1000);
+  };
+
+  document.getElementById('b55').onclick = function() { selMin = 55; resetStudentTimer(); };
+  document.getElementById('b65').onclick = function() { selMin = 65; resetStudentTimer(); };
+})();
+ </script>
+<script>
+(function() {
+  let selMin = 65, secLeft = 3900, tmr = null;
+  let clk = document.getElementById('studentClock');
+  if (!clk) return;
+
+  clk.innerText = '65:00';
+  let box = document.createElement('div');
+  box.style = 'display:flex; gap:8px; justify-content:center; margin:10px 0;';
+  box.innerHTML = '<button type="button" class="btn btn-primary" id="b55">55 मिनट</button><button type="button" class="btn btn-primary" id="b65">65 मिनट</button>';
+  clk.after(box);
+
+  function show() {
+    let m = Math.floor(secLeft / 60), s = secLeft % 60;
+    clk.innerText = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+    clk.classList.toggle('danger', secLeft <= 60);
+  }
+
+  window.pauseStudentTimer = function() { clearInterval(tmr); tmr = null; };
+  window.resetStudentTimer = function() { pauseStudentTimer(); secLeft = selMin * 60; show(); };
+  window.startStudentTimer = function() {
+    if (tmr) return;
+    tmr = setInterval(function() {
+      if (secLeft > 0) { secLeft--; show(); }
+      else { pauseStudentTimer(); alert('समय समाप्त!'); if (window.submitStudentTest) submitStudentTest(); }
+    }, 1000);
+  };
+
+  document.getElementById('b55').onclick = function() { selMin = 55; resetStudentTimer(); };
+  document.getElementById('b65').onclick = function() { selMin = 65; resetStudentTimer(); };
+})();
+</script>
