@@ -1017,3 +1017,12 @@ function submitStudentTest() {
   document.getElementById('b65').onclick = function() { selMin = 65; resetStudentTimer(); };
 })();
 </script>
+<script>
+let tM=65,tS=3900,tI=0,c=document.getElementById('studentClock');
+if(c){c.innerText='65:00';c.insertAdjacentHTML('afterend','<div style="margin:8px 0"><button class="btn btn-primary" onclick="sT(55)">55 Min</button> <button class="btn btn-primary" onclick="sT(65)">65 Min</button></div>');}
+function uC(){let m=Math.floor(tS/60),s=tS%60;c.innerText=(m<10?'0'+m:m)+':'+(s<10?'0'+s:s);}
+function sT(m){tM=m;resetStudentTimer();}
+function pauseStudentTimer(){clearInterval(tI);tI=0;}
+function resetStudentTimer(){pauseStudentTimer();tS=tM*60;uC();}
+function startStudentTimer(){if(!tI)tI=setInterval(()=>{if(tS>0){tS--;uC();}else{pauseStudentTimer();alert('Time Up');submitStudentTest();}},1000);}
+</script>
