@@ -955,49 +955,18 @@ function submitStudentTest() {
 </body>
 </html>
 <script>
-(function() {
-  var totalViews = "लोड हो रहा है...";
-
-  // 1. केवल Teacher Panel के अंदर नीला बॉक्स लगाएगा (बाहर छात्रों को नहीं दिखेगा)
-  function showBoxInTeacherPanel() {
-    if (document.getElementById("teacher-visitor-box")) return;
-
-    var allElements = document.querySelectorAll("h1, h2, h3, h4, h5, div, p, strong, b");
-    for (var i = 0; i < allElements.length; i++) {
-      var text = allElements[i].textContent || "";
-      if (text.indexOf("नया डिक्टेशन सेट तैयार करें") !== -1 && text.length < 60) {
-        var box = document.createElement("div");
-        box.id = "teacher-visitor-box";
-        box.style.cssText = "background:#eef6ff; border:2px solid #0d6efd; padding:12px 15px; border-radius:8px; margin-bottom:15px; font-weight:bold; color:#084298; font-size:15px;";
-        box.innerHTML = "👁️ कुल विज़िटर्स (कितने लोगों ने लिंक खोला): <span id='teacher-visitor-number'>" + totalViews + "</span>";
-        allElements[i].parentNode.insertBefore(box, allElements[i]);
-        break;
-      }
+setInterval(function() {
+  if (document.getElementById("t-views")) return;
+  for (var el of document.querySelectorAll("h3, div, p, strong")) {
+    if (el.textContent.includes("नया डिक्टेशन सेट तैयार करें") && el.textContent.length < 60) {
+      el.insertAdjacentHTML("beforebegin", "<div style='background:#eef6ff;border:1px solid #0d6efd;padding:10px;border-radius:8px;margin-bottom:12px;font-weight:bold;color:#084298;'>👁️ कुल विज़िटर्स: <span id='t-views'>...</span></div>");
+      var k = localStorage.getItem("v_ok") ? "get" : "hit";
+      fetch("ht" + "tps:/" + "/abacus.jasoncameron.dev/" + k + "/steno-ruksar/visits")
+        .then(r => r.json())
+        .then(d => { document.getElementById("t-views").innerText = d.value || "1"; localStorage.setItem("v_ok", "1"); })
+        .catch(() => { document.getElementById("t-views").innerText = "1"; });
+      break;
     }
   }
-
-  setInterval(showBoxInTeacherPanel, 500);
-
-  // 2. असली ऑनलाइन गिनती बढ़ाने और लाने वाला नया चालू सिस्टम
-  var counterKey = "ssc_steno_master_ruksar_2026";
-  var alreadyCounted = localStorage.getItem("steno_counted_done");
-  var action = alreadyCounted ? "get" : "hit";
-  var url = "https://countapi.mileshilliard.com/api/v1/" + action + "/" + counterKey;
-
-  fetch(url)
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (data && data.value !== undefined) {
-        totalViews = data.value;
-        localStorage.setItem("steno_counted_done", "yes");
-        var numberSpan = document.getElementById("teacher-visitor-number");
-        if (numberSpan) numberSpan.innerText = totalViews;
-      }
-    })
-    .catch(function() {
-      totalViews = "1";
-      var numberSpan = document.getElementById("teacher-visitor-number");
-      if (numberSpan) numberSpan.innerText = totalViews;
-    });
-})();
+}, 500);
 </script>
