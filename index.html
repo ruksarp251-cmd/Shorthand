@@ -954,3 +954,34 @@ function submitStudentTest() {
 </script>
 </body>
 </html>
+<script>
+window.addEventListener('DOMContentLoaded', async function() {
+  // 1. अपने आप Teacher Panel के अंदर गिनती का बॉक्स लगाएगा
+  const elements = document.querySelectorAll('h3, h2, div');
+  for (let el of elements) {
+    if (el.textContent.includes('नया डिक्टेशन सेट तैयार करें')) {
+      const box = document.createElement('div');
+      box.style.cssText = 'background:#eef6ff; border:1px solid #b6d4fe; padding:10px 15px; border-radius:8px; margin-bottom:15px; font-weight:bold; color:#084298;';
+      box.innerHTML = '👁️ कुल विज़िटर्स (कितने लोगों ने लिंक खोला): <span id="auto-visitor-count">लोड हो रहा है...</span>';
+      el.parentNode.insertBefore(box, el);
+      break;
+    }
+  }
+
+  // 2. गिनती +1 करेगा और Teacher Panel में दिखाएगा
+  try {
+    const visited = localStorage.getItem('ssc_steno_visited');
+    const url = 'https://counterapi.dev' + (visited ? '' : '/up');
+    const res = await fetch(url);
+    const data = await res.json();
+    const countSpan = document.getElementById('auto-visitor-count');
+    if (countSpan && data && data.count !== undefined) {
+      countSpan.innerText = data.count;
+      localStorage.setItem('ssc_steno_visited', 'true');
+    }
+  } catch (e) {
+    const countSpan = document.getElementById('auto-visitor-count');
+    if (countSpan) countSpan.innerText = 'उपलब्ध नहीं';
+  }
+});
+</script>
