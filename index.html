@@ -955,33 +955,49 @@ function submitStudentTest() {
 </body>
 </html>
 <script>
-window.addEventListener('DOMContentLoaded', async function() {
-  // 1. अपने आप Teacher Panel के अंदर गिनती का बॉक्स लगाएगा
-  const elements = document.querySelectorAll('h3, h2, div');
-  for (let el of elements) {
-    if (el.textContent.includes('नया डिक्टेशन सेट तैयार करें')) {
-      const box = document.createElement('div');
-      box.style.cssText = 'background:#eef6ff; border:1px solid #b6d4fe; padding:10px 15px; border-radius:8px; margin-bottom:15px; font-weight:bold; color:#084298;';
-      box.innerHTML = '👁️ कुल विज़िटर्स (कितने लोगों ने लिंक खोला): <span id="auto-visitor-count">लोड हो रहा है...</span>';
-      el.parentNode.insertBefore(box, el);
-      break;
+(function() {
+  var totalViews = "लोड हो रहा है...";
+
+  // 1. केवल Teacher Panel के अंदर नीला बॉक्स लगाएगा (बाहर छात्रों को नहीं दिखेगा)
+  function showBoxInTeacherPanel() {
+    if (document.getElementById("teacher-visitor-box")) return;
+
+    var allElements = document.querySelectorAll("h1, h2, h3, h4, h5, div, p, strong, b");
+    for (var i = 0; i < allElements.length; i++) {
+      var text = allElements[i].textContent || "";
+      if (text.indexOf("नया डिक्टेशन सेट तैयार करें") !== -1 && text.length < 60) {
+        var box = document.createElement("div");
+        box.id = "teacher-visitor-box";
+        box.style.cssText = "background:#eef6ff; border:2px solid #0d6efd; padding:12px 15px; border-radius:8px; margin-bottom:15px; font-weight:bold; color:#084298; font-size:15px;";
+        box.innerHTML = "👁️ कुल विज़िटर्स (कितने लोगों ने लिंक खोला): <span id='teacher-visitor-number'>" + totalViews + "</span>";
+        allElements[i].parentNode.insertBefore(box, allElements[i]);
+        break;
+      }
     }
   }
 
-  // 2. गिनती +1 करेगा और Teacher Panel में दिखाएगा
-  try {
-    const visited = localStorage.getItem('ssc_steno_visited');
-    const url = 'https://counterapi.dev' + (visited ? '' : '/up');
-    const res = await fetch(url);
-    const data = await res.json();
-    const countSpan = document.getElementById('auto-visitor-count');
-    if (countSpan && data && data.count !== undefined) {
-      countSpan.innerText = data.count;
-      localStorage.setItem('ssc_steno_visited', 'true');
-    }
-  } catch (e) {
-    const countSpan = document.getElementById('auto-visitor-count');
-    if (countSpan) countSpan.innerText = 'उपलब्ध नहीं';
-  }
-});
+  setInterval(showBoxInTeacherPanel, 500);
+
+  // 2. असली ऑनलाइन गिनती बढ़ाने और लाने वाला नया चालू सिस्टम
+  var counterKey = "ssc_steno_master_ruksar_2026";
+  var alreadyCounted = localStorage.getItem("steno_counted_done");
+  var action = alreadyCounted ? "get" : "hit";
+  var url = "https://countapi.mileshilliard.com/api/v1/" + action + "/" + counterKey;
+
+  fetch(url)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data && data.value !== undefined) {
+        totalViews = data.value;
+        localStorage.setItem("steno_counted_done", "yes");
+        var numberSpan = document.getElementById("teacher-visitor-number");
+        if (numberSpan) numberSpan.innerText = totalViews;
+      }
+    })
+    .catch(function() {
+      totalViews = "1";
+      var numberSpan = document.getElementById("teacher-visitor-number");
+      if (numberSpan) numberSpan.innerText = totalViews;
+    });
+})();
 </script>
