@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSC Steno Master - हिंदी डिक्टेशन एवं टाइपिंग पोर्टल</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #0f766e;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --green-bg: #dcfce7;
+      --green-tx: #166534;
+      --red-bg: #fee2e2;
+      --red-tx: #991b1b;
+      --yellow-bg: #fef9c3;
+      --yellow-tx: #854d0e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .brand small { display: block; color: #cbd5e1; font-size: 12px; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: var(--text);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-danger { background: #b91c1c; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-fb { background: #1877f2; color: #fff; }
+    .btn-tg { background: #0088cc; color: #fff; }
+    .nav-actions button { background: rgba(255,255,255,0.14); color: #fff; }
+    .nav-actions button:hover { background: rgba(255,255,255,0.24); }
+    .container { max-width: 1080px; margin: 16px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .hidden { display: none !important; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-box.top-scorer {
+      background: #fef9c3;
+      border-color: #eab308;
+    }
+    .stat-box.total-opens {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #1e293b; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .speed-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .speed-control button {
+      padding: 4px 12px;
+      font-size: 16px;
+      background: var(--primary-light);
+      color: #fff;
+    }
+    .timer-pill {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 14px;
+      border-radius: 10px;
+      display: inline-block;
+      min-width: 104px;
+      text-align: center;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .kpi {
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .kpi strong { display: block; font-size: 22px; }
+    .kpi.green { background: var(--green-bg); color: var(--green-tx); }
+    .kpi.red { background: var(--red-bg); color: var(--red-tx); }
+    .kpi.yellow { background: var(--yellow-bg); color: var(--yellow-tx); }
+    .comparison-box {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      line-height: 2;
+      font-size: 16px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .w-ok { background: var(--green-bg); color: var(--green-tx); padding: 2px 5px; border-radius: 4px; margin: 2px; display: inline-block; }
+    .w-bad { background: var(--red-bg); color: var(--red-tx); padding: 2px 5px; border-radius: 4px; margin: 2px; display: inline-block; text-decoration: line-through; }
+    .w-extra { background: var(--yellow-bg); color: var(--yellow-tx); padding: 2px 5px; border-radius: 4px; margin: 2px; display: inline-block; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #e2e8f0; }
+    .scorecard {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .scorecard h3 { margin: 0 0 6px; color: #fde047; }
+    .scorecard-meta { font-size: 14px; color: #e2e8f0; margin-bottom: 10px; }
+    .scorecard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .scorecard-cell {
+      background: rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .scorecard-cell b { display: block; font-size: 18px; color: #fff; }
+    .outline-img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; }
+    .note { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">SSC</div>
+      <div>
+        <h1>SSC STENO MASTER</h1>
+        <small>हिंदी डिक्टेशन • शॉर्टहैंड • टाइपिंग</small>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button type="button" onclick="showView('home')">🏠 होम</button>
+      <button type="button" onclick="openTeacherLogin()">🔒 एडमिन रिपोर्ट</button>
+      <button type="button" onclick="toggleFullscreen()">⛶ फुल स्क्रीन</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="viewHome">
+      <div class="card">
+        <span style="font-size:12px;font-weight:700;color:#1e3a8a;">SSC STENO APP</span>
+        <h2 style="margin:4px 0 6px;">SSC स्टेनोग्राफर हिंदी डिक्टेशन ऐप</h2>
+        <p style="margin:0;color:var(--muted);">लाइव डिक्टेशन रिकॉर्डिंग, उल्टा टाइमर, Remington Gail व Kruti Dev हिंदी टाइपिंग और सटीक SSC कलर रिजल्ट।</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="font-size:28px;">🎧</div>
+          <h3 style="margin:6px 0;">Student Panel (छात्र पैनल)</h3>
+          <p style="color:var(--muted);margin-top:0;">डिक्टेशन सुनें, Shorthand लिखें, Remington Gail / Kruti Dev में टाइप करें और Accuracy देखें।</p>
+          <button type="button" class="btn-primary" onclick="showView('student')">प्रैक्टिस शुरू करें →</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:28px;">👨🏫</div>
+          <h3 style="margin:6px 0;">Teacher / Admin Panel (शिक्षक पैनल)</h3>
+          <p style="color:var(--muted);margin-top:0;">कुल विज़िटर, छात्रों के नाम, स्कोर कार्ड व रिज़ल्ट देखें, आवाज़ रिकॉर्ड करें और नया सेट जोड़ें।</p>
+          <button type="button" class="btn-dark" onclick="openTeacherLogin()">शिक्षक लॉगिन (Password) 🔒</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHER LOGIN MODAL CARD -->
+    <section id="viewTeacherLogin" class="card hidden" style="max-width:420px;margin:16px auto;">
+      <h3 style="margin-top:0;">🔐 शिक्षक / एडमिन लॉगिन</h3>
+      <label for="teacherPassInput">पासवर्ड दर्ज करें</label>
+      <input type="password" id="teacherPassInput" placeholder="पासवर्ड लिखें" onkeydown="if(event.key==='Enter') verifyTeacherLogin()" />
+      <p id="loginError" class="note" style="color:#b91c1c;margin:6px 0;"></p>
+      <div class="row" style="margin-top:10px;">
+        <button type="button" class="btn-primary" onclick="verifyTeacherLogin()">लॉगिन करें</button>
+        <button type="button" onclick="showView('home')">रद्द करें</button>
+      </div>
+    </section>
+
+    <!-- TEACHER / ADMIN PANEL (सिर्फ़ पासवर्ड 1998 के बाद दिखेगा) -->
+    <section id="viewTeacher" class="hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <strong>🔓 एडमिन डैशबोर्ड (केवल आपके लिए)</strong>
+        <button type="button" onclick="lockTeacherPanel()">🔒 लॉक करें</button>
+      </div>
+
+      <!-- विज़िटर, आज के टेस्ट और टॉप स्कोर (केवल पासवर्ड से लॉगिन होने पर दृश्य) -->
+      <div class="stats-bar">
+        <div class="stat-box total-opens">
+          <div class="stat-label">👁 टोटल कितने लोग लिंक खोले</div>
+          <div class="stat-val" id="visitorCount">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">आज टेस्ट देने वाले छात्र</div>
+          <div class="stat-val" id="todayTestCount">0</div>
+        </div>
+        <div class="stat-box top-scorer">
+          <div class="stat-label">🏆 आज का सबसे ज़्यादा स्कोर</div>
+          <div class="stat-val" id="todayTopScorer">अभी कोई नहीं</div>
+        </div>
+      </div>
+
+      <!-- छात्रों के नाम, रिज़ल्ट और स्कोर कार्ड (केवल एडमिन के लिए) -->
+      <div class="card">
+        <h3 style="margin-top:0;">📋 टेस्ट देने वाले छात्रों के नाम और रिज़ल्ट</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>नाम</th>
+              <th>रिज़ल्ट</th>
+              <th>स्कोर कार्ड</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody">
+            <tr><td colspan="3">अभी कोई रिज़ल्ट नहीं है।</td></tr>
+          </tbody>
+        </table>
+
+        <div id="scoreCardBox" class="scorecard hidden">
+          <h3>🏆 SSC Steno Master — स्कोर कार्ड</h3>
+          <div class="scorecard-meta" id="scMeta"></div>
+          <div class="scorecard-grid">
+            <div class="scorecard-cell"><b id="scScore">0%</b>Accuracy</div>
+            <div class="scorecard-cell"><b id="scSpeed">80 WPM</b>स्पीड</div>
+            <div class="scorecard-cell"><b id="scCorrect">0</b>सही शब्द</div>
+            <div class="scorecard-cell"><b id="scWrong">0</b>गलत/छूटे</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-wa" onclick="shareScore('whatsapp')">WhatsApp शेयर</button>
+            <button type="button" class="btn-fb" onclick="shareScore('facebook')">Facebook शेयर</button>
+            <button type="button" class="btn-tg" onclick="shareScore('telegram')">Telegram शेयर</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">➕ नया डिक्टेशन सेट तैयार करें</h3>
+        <div class="grid-2">
+          <div>
+            <label for="setTitle">प्रैक्टिस सेट का नाम (Title):</label>
+            <input type="text" id="setTitle" placeholder="उदाहरण: SSC Grade D सेट - 1" />
+          </div>
+          <div class="row">
+            <div style="flex:1;min-width:130px;">
+              <label for="setSpeed">स्पीड (WPM):</label>
+              <select id="setSpeed">
+                <option value="60">60 WPM</option>
+                <option value="80" selected>80 WPM (Grade D)</option>
+                <option value="100">100 WPM (Grade C)</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:110px;">
+              <label for="setMinutes">समय (मिनट):</label>
+              <input type="number" id="setMinutes" value="10" min="1" max="60" />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>🎙 डिक्टेशन ऑडियो (माइक से रिकॉर्ड करें या लिंक डालें):</label>
+          <div class="row" style="margin-bottom:8px;">
+            <button type="button" class="btn-danger" id="btnRecStart" onclick="startRecording()">🔴 रिकॉर्डिंग शुरू</button>
+            <button type="button" id="btnRecStop" onclick="stopRecording()" disabled>⏹ रोकें</button>
+            <span id="recStatus" class="note"></span>
+          </div>
+          <audio id="recPreview" controls class="hidden" style="width:100%;margin-bottom:8px;"></audio>
+          <label for="setAudioUrl">या ऑडियो का सीधा लिंक (Audio URL / MP3 Link) पेस्ट करें:</label>
+          <input type="url" id="setAudioUrl" placeholder="https://example.com/dictation.mp3" />
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="setMatter">📄 मूल हिंदी मैटर (पैराग्राफ लिखें या .txt फ़ाइल अपलोड करें):</label>
+          <input type="file" id="matterFile" accept=".txt" style="margin-bottom:6px;" onchange="loadMatterTxt(this)" />
+          <textarea id="setMatter" placeholder="यहाँ मूल हिंदी डिक्टेशन मैटर लिखें या पेस्ट करें..."></textarea>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="outlineFile">✍ Shorthand Outlines (संकेतलिपि इमेज अपलोड करें या नोट्स लिखें):</label>
+          <input type="file" id="outlineFile" accept="image/*" style="margin-bottom:6px;" onchange="loadOutlineImg(this)" />
+          <textarea id="setOutlineNotes" style="min-height:70px;" placeholder="संकेतलिपि से जुड़े नोट्स (वैकल्पिक)..."></textarea>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="btn-success" onclick="publishPracticeSet()">✅ प्रैक्टिस लिस्ट में जोड़ें (Publish to Students)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">📋 उपलब्ध प्रैक्टिस सेट्स (Student List)</h3>
+        <div id="teacherSetList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">⏱ डिक्टेशन उल्टा टाइमर</h3>
+        <div class="row">
+          <span class="timer-pill" id="teacherTimerDisplay">10:00</span>
+          <input type="number" id="teacherTimerMins" value="10" min="1" max="60" style="width:85px;" />
+          <button type="button" class="btn-primary" onclick="startTeacherTimer()">शुरू</button>
+          <button type="button" onclick="stopTeacherTimer()">रोकें</button>
+        </div>
+        <p class="note" style="margin-bottom:0;">लाइव डिक्टेशन बोलते समय समय देखने के लिए उपयोग करें।</p>
+      </div>
+    </section>
+
+    <!-- STUDENT PANEL -->
+    <section id="viewStudent" class="hidden">
+      <!-- छात्र का नाम लिखने वाला पैनल (केवल इनपुट के लिए; लिस्ट व स्कोर कार्ड एडमिन पैनल में सुरक्षित हैं) -->
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="studentNameInput">👤 छात्र का नाम (शिक्षक को रिज़ल्ट भेजने के लिए):</label>
+            <div class="row">
+              <input type="text" id="studentNameInput" placeholder="अपना पूरा नाम लिखें (जैसे: राहुल कुमार)" style="flex:1;" oninput="saveStudentName()" />
+            </div>
+          </div>
+          <div>
+            <label>⚡ स्पीड चुनें / बदलें (60, 65, 70, 75, 80 WPM...):</label>
+            <div class="speed-control">
+              <button type="button" onclick="adjustSpeed(-5)">−</button>
+              <strong id="studentSpeedVal" style="min-width:78px;text-align:center;">80 WPM</strong>
+              <button type="button" onclick="adjustSpeed(5)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="studentSetSelect">प्रैक्टिस मैटर चुनें:</label>
+            <select id="studentSetSelect" onchange="selectPracticeSet(this.value)"></select>
+          </div>
+          <div>
+            <label for="keyboardLayout">कीबोर्ड लेआउट (Hindi Font):</label>
+            <select id="keyboardLayout" onchange="updateLayoutLabel()">
+              <option value="Remington Gail">Remington Gail (SSC)</option>
+              <option value="Kruti Dev 010">Kruti Dev 010 (Remington)</option>
+              <option value="Normal / System Hindi">Normal / System Hindi</option>
+            </select>
+          </div>
+        </div>
+
+        <p style="margin:10px 0 6px;">
+          <strong id="activeSetTitle">मैटर लोड हो रहा है...</strong> —
+          स्पीड: <strong id="metaSpeed">80</strong> WPM | समय: <strong id="metaMinutes">10</strong> मिनट
+        </p>
+
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" class="btn-primary" onclick="playDictation()">▶ डिक्टेशन चलाएं</button>
+          <button type="button" onclick="stopDictation()">⏹ रोकें</button>
+          <audio id="studentAudioPlayer" controls class="hidden" style="height:36px;"></audio>
+        </div>
+
+        <div class="row" style="justify-content:space-between;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+          <div>
+            <div class="note">⏳ शेष समय (SSC Timer)</div>
+            <span class="timer-pill" id="sscTimerDisplay">10:00</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-primary" onclick="startSscTimer()">▶ शुरू</button>
+            <button type="button" onclick="pauseSscTimer()">⏸ रोकें</button>
+            <button type="button" onclick="resetSscTimer()">↺ रीसेट</button>
+          </div>
+        </div>
+        <p class="note" style="margin:0 0 10px;">• समय समाप्त होने पर टेस्ट स्वतः सबमिट हो जाएगा। • बीच में किसी भी शब्द पर कर्सर ले जाकर सुधार संभव है।</p>
+
+        <label for="typingBox">⌨ टाइपिंग बॉक्स (Backspace व बीच में एडिटिंग चालू है): <span id="activeLayoutText">सक्रिय लेआउट: Remington Gail</span></label>
+        <textarea id="typingBox" style="min-height:170px;font-size:16px;" placeholder="यहाँ हिंदी टाइपिंग शुरू करें..." oninput="onTypingInput()"></textarea>
+
+        <div class="row" style="justify-content:space-between;margin-top:10px;">
+          <span>टाइप किए गए शब्द: <strong id="typedWordCount">0</strong></span>
+          <button type="button" class="btn-success" onclick="submitSscTest()">📊 टेस्ट सबमिट करें (Check SSC Result)</button>
+        </div>
+      </div>
+
+      <!-- RESULT ANALYSIS -->
+      <div class="card" id="resultCard">
+        <h2 style="margin-top:0;">📊 SSC परीक्षा परिणाम (Result Analysis)</h2>
+        <p id="submitSavedNotice" class="note hidden" style="color:#166534;font-weight:700;">✅ आपका नाम और स्कोर कार्ड शिक्षक पैनल में सुरक्षित रूप से सेव हो गया है।</p>
+        <p class="note">रंग संकेत: <span class="w-ok">हरा = सही शब्द</span> <span class="w-bad">लाल = गलत/छूटा शब्द</span> <span class="w-extra">पीला = अतिरिक्त शब्द</span></p>
+
+        <div class="kpi-grid">
+          <div class="kpi"><strong id="kpiTotal">0</strong>कुल मूल शब्द</div>
+          <div class="kpi green"><strong id="kpiCorrect">0</strong>सही शब्द (Green)</div>
+          <div class="kpi red"><strong id="kpiWrong">0</strong>गलत/छूटे (Red)</div>
+          <div class="kpi yellow"><strong id="kpiExtra">0</strong>अतिरिक्त (Yellow)</div>
+          <div class="kpi"><strong id="kpiAccuracy">0%</strong>सटीकता (Accuracy)</div>
+        </div>
+
+        <h4>🔍 शब्द-दर-शब्द तुलना (Word Comparison):</h4>
+        <div class="comparison-box" id="wordComparison">टेस्ट सबमिट करने पर यहाँ शब्द-दर-शब्द मिलान दिखेगा।</div>
+
+        <h4>✍ Shorthand Outlines (संकेतलिपि मिलान):</h4>
+        <div id="studentOutlineBox">
+          <p id="studentOutlineNotes" class="note" style="margin:0;"></p>
+          <img id="studentOutlineImg" class="outline-img hidden" alt="Shorthand Outlines" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ADMIN_PASSWORD = "1998";
+    const LS_SETS = "ssc_steno_sets_v1";
+    const LS_RESULTS = "ssc_steno_results_v1";
+    const LS_NAME = "ssc_steno_student_name_v1";
+    const LS_SPEED = "ssc_steno_student_speed_v1";
+    const LS_VISITORS = "ssc_steno_visitors_v1";
+    const GLOBAL_COUNTER_HIT = "https://api.counterapi.dev/v1/ruksarp251-ssc-steno-master/link-opens/up";
+
+    const DEFAULT_SETS = [
+      {
+        id: "default-1",
+        title: "SSC Grade D अभ्यास सेट - 1",
+        speed: 80,
+        minutes: 10,
+        audioUrl: "",
+        matter: "भारत एक विशाल और विविधताओं से भरा देश है। यहाँ विभिन्न भाषाएँ, संस्कृतियाँ और परंपराएँ एक साथ फलती-फूलती हैं। निरंतर अभ्यास और अनुशासन से किसी भी परीक्षा में सफलता प्राप्त की जा सकती है।",
+        outlineNotes: "निरंतर अभ्यास के लिए शब्द-चिह्नों का नियमित दोहराव करें।",
+        outlineImg: ""
+      }
+    ];
+
+    let isAdminUnlocked = false;
+    let practiceSets = loadJson(LS_SETS, DEFAULT_SETS);
+    if (!Array.isArray(practiceSets) || practiceSets.length === 0) practiceSets = DEFAULT_SETS.slice();
+    let resultsList = loadJson(LS_RESULTS, []);
+    let currentSpeed = Math.min(140, Math.max(40, Number(localStorage.getItem(LS_SPEED)) || 80));
+    let currentSetId = practiceSets[0].id;
+    let pendingOutlineDataUrl = "";
+    let pendingAudioDataUrl = "";
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    let sscSecondsLeft = 600;
+    let sscTimerId = null;
+    let teacherSecondsLeft = 600;
+    let teacherTimerId = null;
+    let lastShareSummary = "";
+    let cachedVisitorCount = 1;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function todayKey() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function showView(name) {
+      ["viewHome", "viewTeacherLogin", "viewTeacher", "viewStudent"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      if (name === "home") document.getElementById("viewHome").classList.remove("hidden");
+      if (name === "login") document.getElementById("viewTeacherLogin").classList.remove("hidden");
+      if (name === "teacher") {
+        if (!isAdminUnlocked) {
+          document.getElementById("viewTeacherLogin").classList.remove("hidden");
+          return;
+        }
+        document.getElementById("viewTeacher").classList.remove("hidden");
+        renderTeacherSets();
+        renderSummaryAndResults();
+      }
+      if (name === "student") {
+        document.getElementById("viewStudent").classList.remove("hidden");
+        renderStudentSets();
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen && document.exitFullscreen();
+      }
+    }
+
+    function openTeacherLogin() {
+      if (isAdminUnlocked) {
+        showView("teacher");
+        return;
+      }
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("teacherPassInput").value = "";
+      showView("login");
+    }
+
+    function verifyTeacherLogin() {
+      const pass = document.getElementById("teacherPassInput").value.trim();
+      if (pass === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        showView("teacher");
+      } else {
+        document.getElementById("loginError").textContent = "गलत पासवर्ड! कृपया सही पासवर्ड दर्ज करें।";
+      }
+    }
+
+    function lockTeacherPanel() {
+      isAdminUnlocked = false;
+      document.getElementById("scoreCardBox").classList.add("hidden");
+      showView("home");
+    }
+
+    function saveStudentName() {
+      const v = document.getElementById("studentNameInput").value;
+      localStorage.setItem(LS_NAME, v);
+    }
+
+    function adjustSpeed(delta) {
+      currentSpeed = Math.min(140, Math.max(40, currentSpeed + delta));
+      localStorage.setItem(LS_SPEED, String(currentSpeed));
+      document.getElementById("studentSpeedVal").textContent = `${currentSpeed} WPM`;
+      document.getElementById("metaSpeed").textContent = String(currentSpeed);
+      const set = getCurrentSet();
+      if (set) {
+        const words = tokenize(set.matter).length;
+        const estMinutes = Math.max(1, Math.round((words / currentSpeed) * 10) / 10);
+        if (!sscTimerId && words >= currentSpeed) {
+          sscSecondsLeft = Math.max(60, Math.round((words / currentSpeed) * 60));
+          document.getElementById("sscTimerDisplay").textContent = formatTime(sscSecondsLeft);
+        }
+        document.getElementById("metaMinutes").textContent = String(estMinutes >= 1 ? Math.round(estMinutes) : set.minutes);
+      }
+    }
+
+    function getCurrentSet() {
+      return practiceSets.find(s => s.id === currentSetId) || practiceSets[0];
+    }
+
+    function renderTeacherSets() {
+      if (!isAdminUnlocked) return;
+      const wrap = document.getElementById("teacherSetList");
+      wrap.innerHTML = "";
+      practiceSets.forEach(s => {
+        const div = document.createElement("div");
+        div.style.cssText = "border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;";
+        const info = document.createElement("div");
+        info.innerHTML = `<strong></strong><div class="note">${s.speed} WPM | ${s.minutes} मिनट</div>`;
+        info.querySelector("strong").textContent = s.title;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-danger";
+        del.textContent = "हटाएं";
+        del.onclick = () => {
+          if (practiceSets.length <= 1) return;
+          practiceSets = practiceSets.filter(item => item.id !== s.id);
+          localStorage.setItem(LS_SETS, JSON.stringify(practiceSets));
+          currentSetId = practiceSets[0].id;
+          renderTeacherSets();
+        };
+        div.appendChild(info);
+        div.appendChild(del);
+        wrap.appendChild(div);
+      });
+    }
+
+    function loadMatterTxt(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("setMatter").value = String(reader.result || ""); };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function loadOutlineImg(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { pendingOutlineDataUrl = String(reader.result || ""); };
+      reader.readAsDataURL(file);
+    }
+
+    async function startRecording() {
+      const status = document.getElementById("recStatus");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => { pendingAudioDataUrl = String(reader.result || ""); };
+          reader.readAsDataURL(blob);
+          const preview = document.getElementById("recPreview");
+          preview.src = URL.createObjectURL(blob);
+          preview.classList.remove("hidden");
+          stream.getTracks().forEach(t => t.stop());
+          status.textContent = "रिकॉर्डिंग तैयार है।";
+        };
+        mediaRecorder.start();
+        document.getElementById("btnRecStart").disabled = true;
+        document.getElementById("btnRecStop").disabled = false;
+        status.textContent = "रिकॉर्डिंग चालू है...";
+      } catch (e) {
+        status.textContent = "माइक अनुमति नहीं मिली।";
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      document.getElementById("btnRecStart").disabled = false;
+      document.getElementById("btnRecStop").disabled = true;
+    }
+
+    function publishPracticeSet() {
+      if (!isAdminUnlocked) return;
+      const title = document.getElementById("setTitle").value.trim();
+      const matter = document.getElementById("setMatter").value.trim();
+      if (!title || !matter) {
+        alert("कृपया प्रैक्टिस सेट का नाम और मूल हिंदी मैटर दोनों भरें।");
+        return;
+      }
+      const newSet = {
+        id: "set-" + Date.now(),
+        title,
+        speed: Number(document.getElementById("setSpeed").value) || 80,
+        minutes: Math.max(1, Number(document.getElementById("setMinutes").value) || 10),
+        audioUrl: document.getElementById("setAudioUrl").value.trim() || pendingAudioDataUrl,
+        matter,
+        outlineNotes: document.getElementById("setOutlineNotes").value.trim(),
+        outlineImg: pendingOutlineDataUrl
+      };
+      practiceSets.unshift(newSet);
+      currentSetId = newSet.id;
+      localStorage.setItem(LS_SETS, JSON.stringify(practiceSets));
+      pendingOutlineDataUrl = "";
+      pendingAudioDataUrl = "";
+      document.getElementById("setTitle").value = "";
+      document.getElementById("setMatter").value = "";
+      document.getElementById("setAudioUrl").value = "";
+      document.getElementById("setOutlineNotes").value = "";
+      renderTeacherSets();
+      alert("नया प्रैक्टिस सेट स्टूडेंट लिस्ट में जुड़ गया है।");
+    }
+
+    function startTeacherTimer() {
+      stopTeacherTimer();
+      teacherSecondsLeft = Math.max(1, Number(document.getElementById("teacherTimerMins").value) || 10) * 60;
+      document.getElementById("teacherTimerDisplay").textContent = formatTime(teacherSecondsLeft);
+      teacherTimerId = setInterval(() => {
+        teacherSecondsLeft--;
+        document.getElementById("teacherTimerDisplay").textContent = formatTime(teacherSecondsLeft);
+        if (teacherSecondsLeft <= 0) stopTeacherTimer();
+      }, 1000);
+    }
+
+    function stopTeacherTimer() {
+      if (teacherTimerId) {
+        clearInterval(teacherTimerId);
+        teacherTimerId = null;
+      }
+    }
+
+    function renderStudentSets() {
+      const sel = document.getElementById("studentSetSelect");
+      sel.innerHTML = "";
+      practiceSets.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.title} (${s.speed} WPM)`;
+        if (s.id === currentSetId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      applyActiveSet();
+    }
+
+    function selectPracticeSet(id) {
+      currentSetId = id;
+      applyActiveSet();
+    }
+
+    function applyActiveSet() {
+      const set = getCurrentSet();
+      if (!set) return;
+      document.getElementById("activeSetTitle").textContent = set.title;
+      document.getElementById("metaSpeed").textContent = String(currentSpeed);
+      document.getElementById("metaMinutes").textContent = String(set.minutes);
+      sscSecondsLeft = set.minutes * 60;
+      document.getElementById("sscTimerDisplay").textContent = formatTime(sscSecondsLeft);
+      document.getElementById("studentOutlineNotes").textContent = set.outlineNotes || "";
+      const img = document.getElementById("studentOutlineImg");
+      if (set.outlineImg) {
+        img.src = set.outlineImg;
+        img.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+      }
+      const player = document.getElementById("studentAudioPlayer");
+      if (set.audioUrl) {
+        player.src = set.audioUrl;
+        player.classList.remove("hidden");
+      } else {
+        player.removeAttribute("src");
+        player.classList.add("hidden");
+      }
+    }
+
+    function updateLayoutLabel() {
+      const layout = document.getElementById("keyboardLayout").value;
+      document.getElementById("activeLayoutText").textContent = `सक्रिय लेआउट: ${layout}`;
+    }
+
+    function playDictation() {
+      const set = getCurrentSet();
+      if (!set) return;
+      const player = document.getElementById("studentAudioPlayer");
+      if (set.audioUrl) {
+        player.playbackRate = Math.min(2, Math.max(0.5, currentSpeed / (set.speed || 80)));
+        player.play().catch(() => {});
+        return;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(set.matter);
+        utter.lang = "hi-IN";
+        utter.rate = Math.min(1.6, Math.max(0.55, currentSpeed / 90));
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function stopDictation() {
+      const player = document.getElementById("studentAudioPlayer");
+      player.pause();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function startSscTimer() {
+      if (sscTimerId) return;
+      sscTimerId = setInterval(() => {
+        sscSecondsLeft--;
+        document.getElementById("sscTimerDisplay").textContent = formatTime(sscSecondsLeft);
+        if (sscSecondsLeft <= 0) {
+          pauseSscTimer();
+          submitSscTest();
+        }
+      }, 1000);
+    }
+
+    function pauseSscTimer() {
+      if (sscTimerId) {
+        clearInterval(sscTimerId);
+        sscTimerId = null;
+      }
+    }
+
+    function resetSscTimer() {
+      pauseSscTimer();
+      const set = getCurrentSet();
+      sscSecondsLeft = (set ? set.minutes : 10) * 60;
+      document.getElementById("sscTimerDisplay").textContent = formatTime(sscSecondsLeft);
+    }
+
+    function tokenize(text) {
+      return String(text || "").trim().split(/\s+/).filter(Boolean);
+    }
+
+    function onTypingInput() {
+      const words = tokenize(document.getElementById("typingBox").value);
+      document.getElementById("typedWordCount").textContent = String(words.length);
+    }
+
+    function submitSscTest() {
+      pauseSscTimer();
+      const nameEl = document.getElementById("studentNameInput");
+      const studentName = nameEl.value.trim() || "अज्ञात छात्र";
+      localStorage.setItem(LS_NAME, studentName === "अज्ञात छात्र" ? "" : studentName);
+
+      const set = getCurrentSet();
+      const origWords = tokenize(set ? set.matter : "");
+      const typedWords = tokenize(document.getElementById("typingBox").value);
+
+      let correct = 0;
+      let wrong = 0;
+      let extra = 0;
+      const comp = document.getElementById("wordComparison");
+      comp.innerHTML = "";
+
+      origWords.forEach((word, i) => {
+        const span = document.createElement("span");
+        if (typedWords[i] === word) {
+          correct++;
+          span.className = "w-ok";
+          span.textContent = word;
+        } else {
+          wrong++;
+          span.className = "w-bad";
+          span.textContent = typedWords[i] ? `${word} (${typedWords[i]})` : word;
+        }
+        comp.appendChild(span);
+      });
+
+      if (typedWords.length > origWords.length) {
+        for (let j = origWords.length; j < typedWords.length; j++) {
+          extra++;
+          const span = document.createElement("span");
+          span.className = "w-extra";
+          span.textContent = typedWords[j];
+          comp.appendChild(span);
+        }
+      }
+
+      const accuracy = origWords.length > 0 ? Math.round((correct / origWords.length) * 1000) / 10 : 0;
+      document.getElementById("kpiTotal").textContent = String(origWords.length);
+      document.getElementById("kpiCorrect").textContent = String(correct);
+      document.getElementById("kpiWrong").textContent = String(wrong);
+      document.getElementById("kpiExtra").textContent = String(extra);
+      document.getElementById("kpiAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("submitSavedNotice").classList.remove("hidden");
+
+      const resultText = `${accuracy}% Accuracy | ${currentSpeed} WPM | सही: ${correct}, गलत/छूटे: ${wrong}`;
+      resultsList.unshift({
+        name: studentName,
+        setTitle: set ? set.title : "",
+        result: resultText,
+        score: accuracy,
+        speed: currentSpeed,
+        correct,
+        wrong,
+        date: todayKey()
+      });
+      localStorage.setItem(LS_RESULTS, JSON.stringify(resultsList));
+
+      if (isAdminUnlocked) {
+        renderSummaryAndResults();
+      }
+    }
+
+    function openAdminScoreCard(item) {
+      if (!isAdminUnlocked || !item) return;
+      document.getElementById("scMeta").textContent = `छात्र: ${item.name} | सेट: ${item.setTitle || ""}`;
+      document.getElementById("scScore").textContent = `${item.score}%`;
+      document.getElementById("scSpeed").textContent = `${item.speed} WPM`;
+      document.getElementById("scCorrect").textContent = String(item.correct ?? "-");
+      document.getElementById("scWrong").textContent = String(item.wrong ?? "-");
+      document.getElementById("scoreCardBox").classList.remove("hidden");
+      lastShareSummary = `SSC Steno Master स्कोर कार्ड\nनाम: ${item.name}\nस्पीड: ${item.speed} WPM\nAccuracy: ${item.score}%\nसही शब्द: ${item.correct ?? "-"} | गलत/छूटे: ${item.wrong ?? "-"}`;
+    }
+
+    function shareScore(platform) {
+      if (!isAdminUnlocked || !lastShareSummary) return;
+      const encoded = encodeURIComponent(lastShareSummary);
+      const pageUrl = encodeURIComponent(window.location.href);
+      let url = "";
+      if (platform === "whatsapp") url = `https://wa.me/?text=${encoded}`;
+      if (platform === "telegram") url = `https://t.me/share/url?url=${pageUrl}&text=${encoded}`;
+      if (platform === "facebook") url = `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}&quote=${encoded}`;
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function renderSummaryAndResults() {
+      if (!isAdminUnlocked) return;
+      document.getElementById("visitorCount").textContent = String(cachedVisitorCount);
+      const today = todayKey();
+      const todayRows = resultsList.filter(r => r.date === today);
+      document.getElementById("todayTestCount").textContent = String(todayRows.length);
+
+      const topEl = document.getElementById("todayTopScorer");
+      if (todayRows.length === 0) {
+        topEl.textContent = "अभी कोई नहीं";
+      } else {
+        const best = todayRows.reduce((a, b) => (Number(b.score) > Number(a.score) ? b : a), todayRows[0]);
+        topEl.textContent = `${best.name} (${best.score}%)`;
+      }
+
+      const tbody = document.getElementById("resultsTableBody");
+      if (resultsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3">अभी कोई रिज़ल्ट नहीं है।</td></tr>';
+        return;
+      }
+      tbody.innerHTML = "";
+      resultsList.forEach(item => {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.textContent = item.name;
+        const tdRes = document.createElement("td");
+        tdRes.textContent = item.result;
+        const tdAct = document.createElement("td");
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "btn-primary";
+        viewBtn.textContent = "देखें";
+        viewBtn.onclick = () => openAdminScoreCard(item);
+        tdAct.appendChild(viewBtn);
+        tr.appendChild(tdName);
+        tr.appendChild(tdRes);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function trackTotalLinkOpens() {
+      const localVisits = (Number(localStorage.getItem(LS_VISITORS)) || 0) + 1;
+      localStorage.setItem(LS_VISITORS, String(localVisits));
+      cachedVisitorCount = localVisits;
+
+      fetch(GLOBAL_COUNTER_HIT)
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (data && typeof data.count === "number") {
+            cachedVisitorCount = data.count;
+            if (isAdminUnlocked) {
+              document.getElementById("visitorCount").textContent = String(cachedVisitorCount);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    (function init() {
+      const savedName = localStorage.getItem(LS_NAME) || "";
+      document.getElementById("studentNameInput").value = savedName;
+      document.getElementById("studentSpeedVal").textContent = `${currentSpeed} WPM`;
+      trackTotalLinkOpens();
+    })();
+  </script>
+</body>
+</html>
