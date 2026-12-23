@@ -1102,3 +1102,65 @@
   setInterval(scanAndAdd, 800);
 })();
 </script>
+<script>
+document.addEventListener("click", async e => {
+  const dl = e.target?.closest(".list-dl-btn");
+  if (!dl) return;
+  e.stopImmediatePropagation();
+  const t = dl.parentElement.parentElement.textContent;
+  let s = null;
+  for (let k in localStorage) {
+    try {
+      const a = JSON.parse(localStorage.getItem(k));
+      if (Array.isArray(a) && a[0]?.matter) s = a.find(x => t.includes(x.title)) || a[0];
+    } catch (err) {}
+  }
+  if (!s) return;
+  const w = (s.matter || "").split(/\s+/).filter(Boolean);
+  const cv = document.createElement("canvas");
+  cv.width = 1280; cv.height = 720;
+  const x = cv.getContext("2d");
+  const cb = new MediaStream([...cv.captureStream(25).getVideoTracks()]);
+  let au = null, ac = null, src = s.audioUrl || s.audio || "";
+  if (src) {
+    try {
+      au = new Audio(src); au.crossOrigin = "anonymous";
+      await new Promise((r, j) => { au.onloadedmetadata = r; au.onerror = j; });
+      ac = new AudioContext(); await ac.resume();
+      const sn = ac.createMediaElementSource(au);
+      const dn = ac.createMediaStreamDestination();
+      sn.connect(dn); sn.connect(ac.destination);
+      dn.stream.getAudioTracks().forEach(tr => cb.addTrack(tr));
+    } catch (err) { au = null; }
+  }
+  const rc = new MediaRecorder(cb), ch = [];
+  rc.ondataavailable = ev => { if (ev.data.size) ch.push(ev.data); };
+  rc.onstop = () => {
+    if (au) au.pause(); if (ac) ac.close().catch(() => {});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(ch, { type: "video/webm" }));
+    a.download = (s.title || "Dictation") + ".webm"; a.click();
+    dl.disabled = false; dl.textContent = "⬇ डाउनलोड";
+  };
+  const dur = (au && isFinite(au.duration) && au.duration > 0) ? au.duration : Math.max(4, (w.length / (s.speed || 80)) * 60);
+  const t0 = performance.now();
+  dl.disabled = true; dl.textContent = "⏳ बन रहा है...";
+  rc.start();
+  if (au) await au.play().catch(() => {});
+  (function f(n) {
+    const p = Math.min(1, (au ? au.currentTime : (n - t0) / 1000) / dur);
+    const i = Math.min(w.length - 1, Math.floor(p * w.length));
+    x.fillStyle = "#0f172a"; x.fillRect(0, 0, 1280, 720);
+    x.fillStyle = "#fde047"; x.font = "bold 28px sans-serif";
+    x.fillText((s.title || "SSC STENO") + " • " + (s.speed || 80) + " WPM", 60, 70);
+    x.font = "bold 44px sans-serif"; let px = 60, py = 220;
+    w.slice(Math.floor(i / 20) * 20, Math.floor(i / 20) * 20 + 20).forEach((wd, j) => {
+      const ww = x.measureText(wd + " ").width;
+      if (px + ww > 1220) { px = 60; py += 75; }
+      x.fillStyle = (Math.floor(i / 20) * 20 + j) === i ? "#facc15" : "#fff";
+      x.fillText(wd, px, py); px += ww;
+    });
+    (p < 1 && !(au && au.ended)) ? requestAnimationFrame(f) : rc.stop();
+  })(t0);
+}, true);
+                     </script>
