@@ -1176,3 +1176,23 @@ setInterval(() => {
   }
 }, 800);
 </script>
+<script>
+document.addEventListener("click", e => {
+  if (e.target?.classList.contains("list-dl-btn")) {
+    const t = e.target.parentElement.parentElement.textContent;
+    for (let k in localStorage) {
+      try {
+        const a = JSON.parse(localStorage.getItem(k));
+        const s = Array.isArray(a) && a.find(x => x.title && t.includes(x.title));
+        if (s && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(s.matter || s.text || "");
+          u.lang = "hi-IN"; u.rate = (s.speed || 80) / 85;
+          window.speechSynthesis.speak(u);
+          break;
+        }
+      } catch (err) {}
+    }
+  }
+});
+</script>
