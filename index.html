@@ -1164,3 +1164,15 @@ document.addEventListener("click", async e => {
   })(t0);
 }, true);
                      </script>
+<script>
+setInterval(() => {
+  const rp = document.getElementById("recPreview");
+  if (rp && rp.src && !document.getElementById("dlMicAudioBtn")) {
+    const b = document.createElement("a");
+    b.id = "dlMicAudioBtn"; b.href = rp.src; b.download = "Dictation_Audio.webm";
+    b.textContent = "⬇ बोली हुई आवाज़ डाउनलोड करें";
+    b.style.cssText = "display:inline-block;margin:6px 0 10px;background:#15803d;color:#fff;padding:7px 12px;border-radius:8px;font-weight:700;text-decoration:none;font-size:13px;";
+    rp.after(b);
+  }
+}, 800);
+</script>
