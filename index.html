@@ -1024,36 +1024,51 @@
 </body>
 </html>
 <script>
+<script>
 (function(){
-  const sc=document.getElementById("scoreCardBox"), top=document.getElementById("todayTopScorer"), vt=document.getElementById("viewTeacher");
+  const sc=document.getElementById("scoreCardBox"), top=document.getElementById("todayTopScorer"), list=document.getElementById("teacherSetList");
   if(sc){sc.style.position="relative";sc.insertAdjacentHTML("afterbegin",'<button type="button" onclick="this.parentElement.classList.add(\'hidden\')" style="position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px;">✖ हटाएं</button>');}
   if(top){
-    const b=document.createElement("button");b.type="button";b.textContent="⬇ टॉपर कार्ड फोटो";b.style.cssText="margin-top:6px;background:#b45309;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px;display:block;";
+    const b=document.createElement("button");b.type="button";b.textContent="⬇ स्कोर कार्ड डाउनलोड";b.style.cssText="margin-top:6px;background:#b45309;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px;display:block;";
     b.onclick=function(){
-      const r=JSON.parse(localStorage.getItem("ssc_steno_results_v2")||"[]");if(!r.length)return alert("कोई रिज़ल्ट नहीं है");
-      const best=r.reduce((a,c)=>c.accuracy>a.accuracy?c:a,r[0]),cv=document.createElement("canvas");cv.width=800;cv.height=450;const x=cv.getContext("2d");
+      let r=[];for(let k in localStorage){if(k.includes("result")||k.includes("score")){try{const d=JSON.parse(localStorage.getItem(k));if(Array.isArray(d)&&d.length)r=d;}catch(e){}}}
+      if(!r.length)return alert("अभी कोई रिज़ल्ट नहीं है");
+      const best=r.reduce((a,c)=>(+c.accuracy||+c.score||0)>(+a.accuracy||+a.score||0)?c:a,r[0]),cv=document.createElement("canvas");cv.width=800;cv.height=450;const x=cv.getContext("2d");
       x.fillStyle="#1e3a8a";x.fillRect(0,0,800,450);x.fillStyle="#fde047";x.font="bold 32px sans-serif";x.textAlign="center";x.fillText("🏆 SSC STENO TOPPER 🏆",400,80);
-      x.fillStyle="#fff";x.font="bold 44px sans-serif";x.fillText(best.name,400,190);x.fillStyle="#4ade80";x.font="bold 56px sans-serif";x.fillText(best.accuracy+"% ("+best.speed+" WPM)",400,290);
-      x.fillStyle="#cbd5e1";x.font="22px sans-serif";x.fillText("सही शब्द: "+best.correct+" | दिनांक: "+best.date,400,370);
-      const a=document.createElement("a");a.href=cv.toDataURL();a.download="Topper_"+best.name+".png";a.click();
+      x.fillStyle="#fff";x.font="bold 44px sans-serif";x.fillText(best.name||"Topper",400,200);x.fillStyle="#4ade80";x.font="bold 56px sans-serif";x.fillText((best.accuracy||best.score||0)+"%",400,300);
+      const a=document.createElement("a");a.href=cv.toDataURL();a.download="Topper_"+(best.name||"Card")+".png";a.click();
     };top.parentElement.appendChild(b);
   }
-  if(vt){
-    vt.insertAdjacentHTML("beforeend",'<div class="card" style="border:2px solid #dc2626"><h3 style="margin-top:0;color:#991b1b">🎬 YouTube लिरिकल वीडियो</h3><button type="button" id="vBtn" class="btn-danger">🎬 वीडियो बनाएं व डाउनलोड करें</button> <span id="vSt" class="note"></span></div>');
-    document.getElementById("vBtn").onclick=function(){
-      const m=(document.getElementById("setMatter")?.value||"").trim(),sp=+document.getElementById("setSpeed")?.value||80,w=m.split(/\s+/).filter(Boolean);
-      if(!w.length)return alert("पहले ऊपर मूल हिंदी मैटर लिखें");
-      const cv=document.createElement("canvas");cv.width=1280;cv.height=720;const x=cv.getContext("2d"),rec=new MediaRecorder(cv.captureStream(25)),ch=[];
-      rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(ch,{type:"video/webm"}));a.download="SSC_Steno_Lyrical.webm";a.click();document.getElementById("vSt").textContent="✅ डाउनलोड हो गया!";};
-      const dur=Math.max(4,(w.length/sp)*60),t0=performance.now();rec.start();document.getElementById("vSt").textContent="⏳ बन रहा है ("+Math.ceil(dur)+"s)...";
-      (function draw(now){
-        const p=Math.min(1,(now-t0)/1000/dur),idx=Math.min(w.length-1,Math.floor(p*w.length));
-        x.fillStyle="#0f172a";x.fillRect(0,0,1280,720);x.fillStyle="#fde047";x.font="bold 30px sans-serif";x.fillText("SSC STENO MASTER • "+sp+" WPM",60,70);
-        x.font="bold 44px sans-serif";let px=60,py=220;
-        w.slice(Math.floor(idx/20)*20,Math.floor(idx/20)*20+20).forEach((wd,i)=>{const gi=Math.floor(idx/20)*20+i,ww=x.measureText(wd+" ").width;if(px+ww>1220){px=60;py+=75;}x.fillStyle=gi===idx?"#facc15":"#fff";x.fillText(wd,px,py);px+=ww;});
-        p<1?requestAnimationFrame(draw):rec.stop();
-      })(t0);
-    };
+  async function dlSetVideo(s, btn){
+    const w=(s.matter||s.text||"").split(/\s+/).filter(Boolean);if(!w.length)return alert("इस सेट में मैटर नहीं है");
+    btn.disabled=true;const oldTxt=btn.textContent;
+    const cv=document.createElement("canvas");cv.width=1280;cv.height=720;const x=cv.getContext("2d"),st=cv.captureStream(25),comb=new MediaStream([...st.getVideoTracks()]);
+    let au=null,ac=null,aSrc=s.audioUrl||s.audio||"";
+    if(aSrc){try{au=new Audio();au.crossOrigin="anonymous";au.src=aSrc;await new Promise((r,j)=>{au.onloadedmetadata=r;au.onerror=j;});ac=new(window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(au),dst=ac.createMediaStreamDestination();src.connect(dst);src.connect(ac.destination);dst.stream.getAudioTracks().forEach(t=>comb.addTrack(t));}catch(e){au=null;}}
+    const rec=new MediaRecorder(comb),ch=[];rec.ondataavailable=e=>ch.push(e.data);
+    rec.onstop=()=>{if(au)au.pause();if(ac)ac.close().catch(()=>{});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(ch,{type:"video/webm"}));a.download=(s.title||"Dictation")+".webm";a.click();btn.disabled=false;btn.textContent=oldTxt;};
+    const dur=(au&&isFinite(au.duration)&&au.duration>0)?au.duration:Math.max(4,(w.length/(s.speed||80))*60),t0=performance.now();
+    rec.start();if(au)au.play().catch(()=>{});btn.textContent="⏳ "+Math.ceil(dur)+"s...";
+    (function draw(now){
+      const el=au?au.currentTime:(now-t0)/1000,p=Math.min(1,el/dur),idx=Math.min(w.length-1,Math.floor(p*w.length));
+      x.fillStyle="#0f172a";x.fillRect(0,0,1280,720);x.fillStyle="#fde047";x.font="bold 28px sans-serif";x.fillText((s.title||"SSC STENO")+" • "+(s.speed||80)+" WPM",60,70);
+      x.font="bold 44px sans-serif";let px=60,py=220;
+      w.slice(Math.floor(idx/20)*20,Math.floor(idx/20)*20+20).forEach((wd,i)=>{const gi=Math.floor(idx/20)*20+i,ww=x.measureText(wd+" ").width;if(px+ww>1220){px=60;py+=75;}x.fillStyle=gi===idx?"#facc15":"#fff";x.fillText(wd,px,py);px+=ww;});
+      (p<1&&!(au&&au.ended))?requestAnimationFrame(draw):rec.stop();
+    })(t0);
   }
+  function addBtns(){
+    if(!list)return;let sets=[];
+    for(let k in localStorage){if(k.includes("set")){try{const d=JSON.parse(localStorage.getItem(k));if(Array.isArray(d)&&d.length&&(d[0].matter||d[0].title))sets=d;}catch(e){}}}
+    list.querySelectorAll(":scope > div").forEach((row,i)=>{
+      if(row.querySelector(".set-dl-btn")||!sets[i])return;
+      const b=document.createElement("button");b.type="button";b.className="btn-success set-dl-btn";b.textContent="⬇ डाउनलोड";
+      b.onclick=()=>dlSetVideo(sets[i],b);
+      const del=row.querySelector("button");
+      if(del){const box=document.createElement("div");box.className="row";box.style.gap="6px";del.parentNode.insertBefore(box,del);box.appendChild(del);box.appendChild(b);}
+      else{row.appendChild(b);}
+    });
+  }
+  if(list){new MutationObserver(addBtns).observe(list,{childList:true});setInterval(addBtns,1000);}
 })();
 </script>
